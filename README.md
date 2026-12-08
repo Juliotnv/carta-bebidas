@@ -1,5 +1,7 @@
 <div align="center">
 
+**Español** · [English](README.en.md)
+
 # 🥃 Carta de bebidas digital para bares y restaurantes
 
 **Carta web con estética de bar, carrito de pedidos por WhatsApp, "arma tu pizza / hamburguesa / picada" y panel para que el dueño cambie precios y fotos al momento. Funciona en el celular, en la PC y como app de escritorio.**

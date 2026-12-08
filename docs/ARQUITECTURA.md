@@ -1,3 +1,5 @@
+**Español** · [English](ARCHITECTURE.md)
+
 # Arquitectura de la carta de bebidas
 
 Cómo está construida la carta, cómo fluyen los datos y por qué se tomó cada decisión.
