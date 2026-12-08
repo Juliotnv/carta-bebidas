@@ -268,8 +268,8 @@ html.bar-locked {
   cursor: pointer;
 }
 .bar-sections-toggle:hover { border-color: var(--gold); background: rgba(var(--gl), 0.1); }
-.bar-sections-label { opacity: 0.7; }
-.bar-sections-current { font-weight: 700; }
+.bar-sections-label { opacity: 0.7; white-space: nowrap; }
+.bar-sections-current { font-weight: 700; text-wrap: balance; }
 .bar-sections-chev { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
 .bar-sections.is-open .bar-sections-chev { transform: rotate(180deg); }
 .bar-sections .bar-tabs { margin-top: 10px; animation: barIn 0.25s ease-out both; }

@@ -766,6 +766,166 @@ const BATCH_17_PHOTOS: BottlePhoto[] = [
   },
 ];
 
+/**
+ * Lote 18: botellas nuevas, cada una con su foto, en whiskies, rones, vodkas, ginebras, brandy y coñac,
+ * vinos y refrescos. Entran sin precio (el dueño lo pone en el panel; sin precio se muestran sin botón de pedir).
+ * - «Refrescos y agua» pasa a llamarse «Refrescos, aguas y energizantes».
+ * - Se crea «Brandy y coñac» (después de Licores) y el Hennessy de Licores se pasa ahí.
+ * - Lo que ya existe con el mismo nombre en su sección no se duplica: solo recibe la foto si no tenía.
+ * - Los whiskies nuevos entran en su lugar según el tipo y el nombre, sin reordenar los demás.
+ */
+type B18 = { file: string; name: string; ml?: number; format?: string; desc: string };
+const DRINKS_OLD = "Refrescos y agua";
+const DRINKS_NEW = "Refrescos, aguas y energizantes";
+const BRANDY = "Brandy y coñac";
+const BATCH_18: { section: string; aliases?: string[]; after?: string[]; items: B18[] }[] = [
+  {
+    section: "Whiskies",
+    items: [
+      { file: "seed-jack-daniels-single-barrel-caja-v1.webp", name: "Jack Daniel's Single Barrel Select", desc: "Tennessee whiskey de un solo barril." },
+      { file: "seed-dalmore-18-v1.webp", name: "The Dalmore 18 años", desc: "Single malt escocés de las Highlands, 18 años." },
+      { file: "seed-something-special-v1.webp", name: "Something Special", desc: "Whisky escocés blended." },
+      { file: "seed-william-lawsons-v1.webp", name: "William Lawson's", desc: "Whisky escocés blended." },
+      { file: "seed-royal-salute-21-v1.webp", name: "Royal Salute 21 años", desc: "Whisky escocés blended de 21 años, en botella de porcelana." },
+      { file: "seed-jw-xr-21-v1.webp", name: "Johnnie Walker XR 21 años", ml: 750, desc: "Whisky escocés blended de 21 años." },
+      { file: "seed-glenfiddich-18-ancient-reserve-v1.webp", name: "Glenfiddich 18 años Ancient Reserve", desc: "Single malt escocés de Speyside, 18 años." },
+      { file: "seed-glenfiddich-project-xx-caja-v1.webp", name: "Glenfiddich Project XX", desc: "Single malt escocés elegido por veinte maestros." },
+      { file: "seed-jack-daniels-master-distiller-v1.webp", name: "Jack Daniel's Master Distiller", desc: "Tennessee whiskey, edición Master Distiller." },
+      { file: "seed-black-and-white-v1.webp", name: "Black & White", desc: "Whisky escocés blended." },
+      { file: "seed-grants-caja-v1.webp", name: "Grant's", desc: "Whisky escocés blended." },
+      { file: "seed-macallan-rare-cask-v1.webp", name: "The Macallan Rare Cask", desc: "Single malt escocés de Speyside." },
+      { file: "seed-jb-rare-caja-v1.webp", name: "J&B Rare", desc: "Whisky escocés blended." },
+      { file: "seed-passport-scotch-v1.webp", name: "Passport Scotch", desc: "Whisky escocés blended." },
+      { file: "seed-blenders-pride-v1.webp", name: "Blenders Pride", ml: 750, desc: "Whisky blended con maltas escocesas." },
+      { file: "seed-mortlach-47-v1.webp", name: "Mortlach 47 años", desc: "Single malt escocés de Speyside, 47 años." },
+      { file: "seed-dewars-15-caja-v1.webp", name: "Dewar's 15 años", desc: "Whisky escocés blended de 15 años." },
+      { file: "seed-glenrothes-18-v1.webp", name: "The Glenrothes 18 años", desc: "Single malt escocés de Speyside, 18 años." },
+      { file: "seed-jw-black-45l-caja-v1.webp", name: "Johnnie Walker Black Label 4,5 L (balancín)", ml: 4500, desc: "Whisky escocés blended de 12 años. Botella gigante de 4,5 litros con su balancín." },
+      { file: "seed-label-5-v1.webp", name: "Label 5", desc: "Whisky escocés blended." },
+      { file: "seed-ballantines-21-v1.webp", name: "Ballantine's 21 años", desc: "Whisky escocés blended de 21 años, en botella de cerámica." },
+      { file: "seed-windsor-17-v1.webp", name: "Windsor 17 años", desc: "Whisky escocés blended de 17 años." },
+      { file: "seed-jim-beam-v1.webp", name: "Jim Beam", desc: "Bourbon de Kentucky." },
+      { file: "seed-gentleman-jack-v1.webp", name: "Gentleman Jack", desc: "Tennessee whiskey filtrado dos veces en carbón de arce." },
+    ],
+  },
+  {
+    section: "Rones",
+    items: [
+      { file: "seed-neisson-1993-v1.webp", name: "Neisson 1993 Hors d'Âge", desc: "Ron agrícola de Martinica, añada 1993." },
+      { file: "seed-bombo-rum-v1.webp", name: "Bombo 40 Rum", desc: "Ron con caramelo y coco." },
+      { file: "seed-centenario-7-v1.webp", name: "Centenario 7 Años Añejo Especial", ml: 750, desc: "Ron de Costa Rica de 7 años." },
+      { file: "seed-centenario-9-v1.webp", name: "Centenario 9 Años Conmemorativo", ml: 750, desc: "Ron de Costa Rica de 9 años." },
+      { file: "seed-barcelo-gran-anejo-v1.webp", name: "Barceló Gran Añejo", desc: "Ron dominicano añejo." },
+      { file: "seed-barcelo-gran-platinum-v1.webp", name: "Barceló Gran Platinum", desc: "Ron blanco dominicano premium." },
+      { file: "seed-havana-club-anejo-blanco-v1.webp", name: "Havana Club Añejo Blanco", desc: "Ron blanco cubano." },
+      { file: "seed-havana-club-tributo-2016-caja-v1.webp", name: "Havana Club Tributo 2016", desc: "Ron cubano de edición limitada, colección Tributo 2016." },
+      { file: "seed-havana-club-tributo-2021-caja-v1.webp", name: "Havana Club Tributo 2021", desc: "Ron cubano de edición limitada, colección Tributo 2021, en caja de madera." },
+      { file: "seed-varadero-15-v1.webp", name: "Varadero 15 Años Gran Reserva", desc: "Ron cubano de 15 años." },
+      { file: "seed-cubay-reserva-especial-v1.webp", name: "Cubay Reserva Especial 10 Años", desc: "Ron cubano de 10 años." },
+    ],
+  },
+  {
+    section: "Vodkas",
+    items: [
+      { file: "seed-absolut-raspberri-v1.webp", name: "Absolut Raspberri", desc: "Vodka sueco con sabor a frambuesa." },
+      { file: "seed-absolut-vanilia-v1.webp", name: "Absolut Vanilia", desc: "Vodka sueco con sabor a vainilla." },
+    ],
+  },
+  {
+    section: "Ginebras",
+    items: [{ file: "seed-beefeater-pink-v1.webp", name: "Beefeater Pink Strawberry", desc: "Ginebra de Londres con sabor a fresa." }],
+  },
+  {
+    section: BRANDY,
+    after: ["Licores", "Rones"],
+    items: [
+      { file: "seed-regency-brandy-v1.webp", name: "Regency Brandy V.S.O.P.", desc: "Brandy V.S.O.P." },
+      { file: "seed-hennessy-paradis-v1.webp", name: "Hennessy Paradis", desc: "Coñac francés extra añejo." },
+    ],
+  },
+  {
+    section: "Vinos",
+    items: [{ file: "seed-vino-nocturna-v1.webp", name: "Vino Nocturna", ml: 750, desc: "Vino de Viñedos Miller." }],
+  },
+  {
+    section: DRINKS_NEW,
+    aliases: [DRINKS_OLD, "Refrescos"],
+    items: [
+      { file: "seed-red-bull-v1.webp", name: "Red Bull", ml: 250, format: "Lata", desc: "Bebida energética." },
+      { file: "seed-fanta-naranja-v1.webp", name: "Fanta Naranja", ml: 355, format: "Lata", desc: "Refresco de naranja." },
+    ],
+  },
+];
+
+function addBatch18(store: Store): void {
+  const norm = (t: string) =>
+    t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const findSection = (names: string[]) => store.sections.find((x) => names.some((n) => norm(x.name) === norm(n)));
+  // «Refrescos y agua» → «Refrescos, aguas y energizantes» (con sus productos), si no hay ya una con el nombre nuevo
+  const oldDrinks = store.sections.find((x) => x.name === DRINKS_OLD);
+  if (oldDrinks && !findSection([DRINKS_NEW])) {
+    oldDrinks.name = DRINKS_NEW;
+    for (const b of store.bottles) if (b.category === DRINKS_OLD) b.category = DRINKS_NEW;
+  }
+  const from = path.join(process.cwd(), "public", "semillas");
+  for (const group of BATCH_18) {
+    let sec = findSection([group.section, ...(group.aliases ?? [])]);
+    if (!sec) {
+      sec = { id: randomUUID(), name: group.section, kind: "bottle" };
+      const prev = (group.after ?? []).map((n) => store.sections.findIndex((x) => norm(x.name) === norm(n))).find((i) => i >= 0);
+      if (prev === undefined) store.sections.push(sec);
+      else store.sections.splice(prev + 1, 0, sec);
+    }
+    const section = sec.name;
+    if (group.section === BRANDY) {
+      // El coñac de siempre deja Licores y va con los brandis
+      for (const b of store.bottles) if (b.category === "Licores" && norm(b.name) === "hennessy") b.category = section;
+    }
+    for (const r of group.items) {
+      let image: string | null = r.file;
+      try {
+        const target = path.join(imagesDir(), r.file);
+        if (!fs.existsSync(target)) fs.copyFileSync(path.join(from, r.file), target);
+      } catch {
+        image = null; // sin la foto, la botella se dibuja genérica
+      }
+      const ml = r.ml ?? 700;
+      const id = `seed-${r.file.replace(/\.webp$/, "")}`;
+      if (image && !store.library.some((m) => m.id === id)) {
+        store.library.push({ id, name: r.name, volumeMl: ml, image });
+      }
+      const found = store.bottles.find((b) => b.category === section && norm(b.name) === norm(r.name));
+      if (found) {
+        if (!found.image && image) found.image = image;
+        continue;
+      }
+      const bottle: Bottle = {
+        id: randomUUID(),
+        name: r.name,
+        category: section,
+        volumeMl: ml,
+        format: r.format ?? "",
+        prices: {},
+        image,
+        description: r.desc,
+        ingredients: "",
+        glass: "",
+        available: true,
+        demo: false,
+      };
+      // Va al final de su sección; los whiskies, en su lugar por tipo y nombre
+      const slots: number[] = [];
+      store.bottles.forEach((b, i) => {
+        if (b.category === section) slots.push(i);
+      });
+      const before = /whisk/i.test(section) ? slots.find((i) => whiskyCompare(bottle, store.bottles[i]) < 0) : undefined;
+      const at = before ?? (slots.length ? slots[slots.length - 1] + 1 : store.bottles.length);
+      store.bottles.splice(at, 0, bottle);
+    }
+  }
+  store.batches = [...(store.batches ?? []), "18"];
+}
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -776,13 +936,23 @@ function addBatch13(store: Store): void {
 /** Orden de los tipos de whisky en la carta: escocés blended, single malt, irlandés, americano, canadiense, japonés, otros. */
 function whiskyType(b: Bottle): number {
   const t = `${b.name} ${b.description ?? ""}`.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  if (/single malt|glenlivet|glenfiddich|macallan|glenmorangie|balvenie|laphroaig|lagavulin|talisker|ardbeg|singleton|dalmore/.test(t)) return 1;
+  if (/single malt|glenlivet|glenfiddich|macallan|glenmorangie|balvenie|laphroaig|lagavulin|talisker|ardbeg|singleton|dalmore|glenrothes|mortlach/.test(t)) return 1;
   if (/irland|irish|jameson|bushmills|tullamore/.test(t)) return 2;
-  if (/tennessee|bourbon|kentucky|americano|jack daniel|jim beam|maker'?s mark|wild turkey|woodford/.test(t)) return 3;
+  if (/tennessee|bourbon|kentucky|americano|jack daniel|gentleman jack|jim beam|maker'?s mark|wild turkey|woodford/.test(t)) return 3;
   if (/canad|crown royal/.test(t)) return 4;
   if (/japon|japanese|suntory|hibiki|nikka|yamazaki|hakushu|toki/.test(t)) return 5;
-  if (/escoc|scotch|blended|chivas|johnnie walker|buchanan|ballantine|old parr|glen silver|dewar|cutty sark|famous grouse|white horse/.test(t)) return 0;
+  if (/escoc|scotch|blended|chivas|johnnie walker|buchanan|ballantine|old parr|glen silver|dewar|cutty sark|famous grouse|white horse|royal salute|black & white|grant'?s|j ?& ?b|william lawson|passport|label 5|windsor|blenders pride|something special/.test(t)) return 0;
   return 6;
+}
+
+/** Orden de dos whiskies: por tipo, luego por nombre (sin el «The» del principio) y a igual nombre la botella más chica primero. */
+function whiskyCompare(a: Bottle, b: Bottle): number {
+  const key = (x: Bottle) => x.name.replace(/^the\s+/i, "");
+  return (
+    whiskyType(a) - whiskyType(b) ||
+    key(a).localeCompare(key(b), "es", { numeric: true, sensitivity: "base" }) ||
+    a.volumeMl - b.volumeMl
+  );
 }
 
 /**
@@ -795,15 +965,7 @@ function sortByWhiskyType(store: Store, section: string): void {
   store.bottles.forEach((b, i) => {
     if (b.category === section) slots.push(i);
   });
-  const key = (b: Bottle) => b.name.replace(/^the\s+/i, "");
-  const sorted = slots
-    .map((i) => store.bottles[i])
-    .sort(
-      (a, b) =>
-        whiskyType(a) - whiskyType(b) ||
-        key(a).localeCompare(key(b), "es", { numeric: true, sensitivity: "base" }) ||
-        a.volumeMl - b.volumeMl,
-    );
+  const sorted = slots.map((i) => store.bottles[i]).sort(whiskyCompare);
   slots.forEach((slot, n) => {
     store.bottles[slot] = sorted[n];
   });
@@ -1006,6 +1168,7 @@ function seed(): Store {
   addBottlePhotos(fresh, BATCH_15_PHOTOS, "15");
   addBottlePhotos(fresh, BATCH_16_PHOTOS, "16");
   addBottlePhotos(fresh, BATCH_17_PHOTOS, "17");
+  addBatch18(fresh);
   return fresh;
 }
 
@@ -1179,6 +1342,11 @@ export function readStore(): Store {
   // Lote 17: fotos mejores para los rones de fábrica, una sola vez
   if (!store.batches?.includes("17")) {
     addBottlePhotos(store, BATCH_17_PHOTOS, "17");
+    writeStore(store);
+  }
+  // Lote 18: botellas nuevas con foto, «Brandy y coñac» y los refrescos con energizantes, una sola vez
+  if (!store.batches?.includes("18")) {
+    addBatch18(store);
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

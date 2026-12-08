@@ -173,3 +173,53 @@ Fotos de producto de cada marca que mandó el dueño del bar para cambiar las qu
 | seed-havana-club-7-anos-v5.webp | Havana Club Añejo 7 Años |
 | seed-santiago-de-cuba-12-v5.webp | Santiago de Cuba Extra Añejo 12 Años |
 | seed-iconica-gran-anejo-v5.webp | Icónica Havana Club Gran Añejo |
+
+## Botellas nuevas (lote 18)
+
+Fotos de producto que el dueño del bar dejó en la carpeta de fotos, recortadas sin fondo. No tienen licencia libre. Se quitaron a mano: el logo de una tienda junto al Ballantine's 21, el brillo alrededor del Jim Beam, la segunda lata detrás del Red Bull y los reflejos bajo la base del Dewar's 15, el Centenario 9 y el Neisson. En el Absolut Raspberri el cuello y la base de vidrio transparente quedan opacos para que no se pierdan en el fondo.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-jack-daniels-single-barrel-caja-v1.webp | Jack Daniel's Single Barrel Select |
+| seed-dalmore-18-v1.webp | The Dalmore 18 años |
+| seed-something-special-v1.webp | Something Special |
+| seed-william-lawsons-v1.webp | William Lawson's |
+| seed-royal-salute-21-v1.webp | Royal Salute 21 años |
+| seed-jw-xr-21-v1.webp | Johnnie Walker XR 21 años |
+| seed-glenfiddich-18-ancient-reserve-v1.webp | Glenfiddich 18 años Ancient Reserve |
+| seed-glenfiddich-project-xx-caja-v1.webp | Glenfiddich Project XX |
+| seed-jack-daniels-master-distiller-v1.webp | Jack Daniel's Master Distiller |
+| seed-black-and-white-v1.webp | Black & White |
+| seed-grants-caja-v1.webp | Grant's |
+| seed-macallan-rare-cask-v1.webp | The Macallan Rare Cask |
+| seed-jb-rare-caja-v1.webp | J&B Rare |
+| seed-passport-scotch-v1.webp | Passport Scotch |
+| seed-blenders-pride-v1.webp | Blenders Pride |
+| seed-mortlach-47-v1.webp | Mortlach 47 años |
+| seed-dewars-15-caja-v1.webp | Dewar's 15 años |
+| seed-glenrothes-18-v1.webp | The Glenrothes 18 años |
+| seed-jw-black-45l-caja-v1.webp | Johnnie Walker Black Label 4,5 L (balancín) |
+| seed-label-5-v1.webp | Label 5 |
+| seed-ballantines-21-v1.webp | Ballantine's 21 años |
+| seed-windsor-17-v1.webp | Windsor 17 años |
+| seed-jim-beam-v1.webp | Jim Beam |
+| seed-gentleman-jack-v1.webp | Gentleman Jack |
+| seed-neisson-1993-v1.webp | Neisson 1993 Hors d'Âge |
+| seed-bombo-rum-v1.webp | Bombo 40 Rum |
+| seed-centenario-7-v1.webp | Centenario 7 Años Añejo Especial |
+| seed-centenario-9-v1.webp | Centenario 9 Años Conmemorativo |
+| seed-barcelo-gran-anejo-v1.webp | Barceló Gran Añejo |
+| seed-barcelo-gran-platinum-v1.webp | Barceló Gran Platinum |
+| seed-havana-club-anejo-blanco-v1.webp | Havana Club Añejo Blanco |
+| seed-havana-club-tributo-2016-caja-v1.webp | Havana Club Tributo 2016 |
+| seed-havana-club-tributo-2021-caja-v1.webp | Havana Club Tributo 2021 |
+| seed-varadero-15-v1.webp | Varadero 15 Años Gran Reserva |
+| seed-cubay-reserva-especial-v1.webp | Cubay Reserva Especial 10 Años |
+| seed-absolut-raspberri-v1.webp | Absolut Raspberri |
+| seed-absolut-vanilia-v1.webp | Absolut Vanilia |
+| seed-beefeater-pink-v1.webp | Beefeater Pink Strawberry |
+| seed-regency-brandy-v1.webp | Regency Brandy V.S.O.P. |
+| seed-hennessy-paradis-v1.webp | Hennessy Paradis |
+| seed-vino-nocturna-v1.webp | Vino Nocturna |
+| seed-red-bull-v1.webp | Red Bull |
+| seed-fanta-naranja-v1.webp | Fanta Naranja |

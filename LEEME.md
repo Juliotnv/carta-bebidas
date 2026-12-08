@@ -245,6 +245,16 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - **Lote 17:** Havana Club Ritual Cubano, Añejo Especial, Especial de litro, Añejo Reserva (la de 700 ml y la de litro llevan la misma foto) y Añejo 7 Años, Santiago de Cuba 12 Años e Icónica cambian su foto de fábrica por una mejor, sin fondo.
 - Si el dueño ya les había puesto una foto a mano, esa se queda.
 
+## Botellas nuevas con su foto (versión 1.5.9)
+- **Lote 18:** 43 botellas nuevas, cada una con su foto sin fondo, sacadas de la carpeta de fotos que mandó el dueño (no se usaron las fotos con varias botellas juntas ni las de botellas que ya estaban en la carta).
+- **Whiskies:** Jack Daniel's Single Barrel Select y Master Distiller, Gentleman Jack, Jim Beam, The Dalmore 18, Glenfiddich 18 Ancient Reserve y Project XX, The Macallan Rare Cask, Mortlach 47, The Glenrothes 18, Royal Salute 21, Johnnie Walker XR 21 y Black Label de 4,5 L con balancín, Ballantine's 21, Dewar's 15, Windsor 17, Something Special, William Lawson's, Black & White, Grant's, J&B Rare, Passport Scotch, Label 5 y Blenders Pride. Entran en su lugar según el tipo y el nombre, sin mover los demás.
+- **Rones:** Neisson 1993, Bombo 40, Centenario 7 y 9, Barceló Gran Añejo y Gran Platinum, Havana Club Añejo Blanco, Tributo 2016 y Tributo 2021, Varadero 15 y Cubay Reserva Especial 10 Años.
+- **Vodkas:** Absolut Raspberri y Absolut Vanilia. **Ginebras:** Beefeater Pink Strawberry. **Vinos:** Vino Nocturna.
+- **Sección nueva «Brandy y coñac»** (después de Licores): Regency Brandy V.S.O.P., Hennessy Paradis y el Hennessy que estaba en Licores.
+- **«Refrescos y agua» pasa a llamarse «Refrescos, aguas y energizantes»**, con Red Bull y Fanta Naranja (latas). El «Energizante» de antes se queda.
+- Las botellas nuevas entran **sin precio**: se ven en la carta sin el botón de pedir hasta que el dueño les ponga precio en el panel. Si ya existía una con el mismo nombre, no se duplica (solo recibe la foto si no tenía).
+- En el móvil, el botón de secciones ya no parte «Bebidas y más» en dos renglones cuando la sección tiene un nombre largo.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.
