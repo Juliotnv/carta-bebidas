@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BottlePicture } from "@/components/BottlePicture";
 import { Modal } from "@/components/Modal";
 import { formatMl, isCocktail } from "@/lib/format";
-import { formatMoney, priceList, shotList } from "@/lib/money";
+import { priceList, shotList } from "@/lib/money";
 import type { AdminData, Bottle, Model } from "@/lib/types";
 import { BottleForm } from "./BottleForm";
+import { CartaTab } from "./CartaTab";
 import { LibraryTab } from "./LibraryTab";
 import { ModelForm } from "./ModelForm";
 import { TunnelCard } from "./TunnelCard";
@@ -23,12 +23,6 @@ type Confirm = {
   action: string;
   run: () => Promise<void>;
 };
-
-const Arrow = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
 
 const SETTINGS_MENU: { group: string; items: { key: Panel; label: string }[] }[] = [
   {
@@ -80,7 +74,6 @@ export function AdminClient({ data }: { data: AdminData }) {
   const [addingModel, setAddingModel] = useState(false);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
-  const [filter, setFilter] = useState("");
 
   useEffect(() => {
     if (!toast) return;
@@ -132,8 +125,6 @@ export function AdminClient({ data }: { data: AdminData }) {
   const move = (b: Bottle, dir: "left" | "right") =>
     call(`/api/bottles/${b.id}/move`, { method: "POST", body: JSON.stringify({ dir }) });
 
-  const demoCount = bottles.filter((b) => b.demo).length;
-  const q = filter.trim().toLowerCase();
 
   return (
     <div className="adm">
@@ -198,7 +189,7 @@ export function AdminClient({ data }: { data: AdminData }) {
         </div>
       </nav>
 
-      <div className={`mx-auto px-4 py-6 ${tab === "settings" ? "max-w-5xl" : "max-w-4xl"}`}>
+      <div className={`mx-auto px-4 py-6 ${tab === "settings" ? "max-w-5xl" : tab === "bottles" ? "max-w-6xl" : "max-w-4xl"}`}>
         <main className="min-w-0 space-y-5">
           {tab === "library" ? (
             <LibraryTab
@@ -303,193 +294,35 @@ export function AdminClient({ data }: { data: AdminData }) {
           ) : null}
 
           {tab === "bottles" ? (
-          <>
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="adm-btn adm-btn-gold" onClick={() => openForm("new")}>
-              + Agregar a la carta
-            </button>
-            {bottles.length > 6 ? (
-              <>
-                <label htmlFor="filter" className="sr-only">
-                  Buscar botella
-                </label>
-                <input
-                  id="filter"
-                  className="adm-input max-w-[240px]"
-                  placeholder="Buscar por nombre"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                />
-              </>
-            ) : null}
-          </div>
-
-          {demoCount > 0 && isOwner ? (
-            <div className="adm-card flex flex-wrap items-center justify-between gap-3 p-4">
-              <p className="min-w-0 flex-1 text-sm text-[var(--muted)]">
-                Los {demoCount} elementos marcados «Ejemplo» son de prueba y sus precios son inventados.
-                Edítalos con tus datos o bórralos todos de una vez.
-              </p>
-              <button
-                type="button"
-                className="adm-btn adm-btn-sm adm-btn-danger"
-                onClick={() =>
-                  setConfirm({
-                    title: `Borrar ${demoCount} elementos de ejemplo`,
-                    body: "Se quitan de la carta todo lo marcado «Ejemplo». Lo que agregaste tú no se toca.",
-                    action: "Borrar los ejemplos",
-                    run: async () => {
-                      await call("/api/bottles?demo=1", { method: "DELETE" }, "Ejemplos borrados.");
-                    },
-                  })
-                }
-              >
-                Borrar los ejemplos
-              </button>
-            </div>
-          ) : null}
-
-          {bottles.length === 0 ? (
-            <div className="adm-card p-10 text-center">
-              <p className="text-lg">Todavía no hay nada en la carta.</p>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                Agrega la primera con su nombre, tamaño y precio.
-              </p>
-              <button type="button" className="adm-btn adm-btn-gold mt-5" onClick={() => openForm("new")}>
-                + Agregar lo primero
-              </button>
-            </div>
-          ) : null}
-
-          {sections.map((sec) => {
-            const cat = sec.name;
-            const inCat = bottles.filter((b) => b.category === cat);
-            const list = inCat.filter((b) => !q || b.name.toLowerCase().includes(q));
-            if (q && list.length === 0) return null;
-            const unit =
-              sec.kind === "cocktail" ? ["cóctel", "cócteles"] : sec.kind === "dish" ? ["plato", "platos"] : sec.kind === "offer" ? ["oferta", "ofertas"] : sec.kind === "build" || sec.kind === "pizza" || sec.kind === "burger" ? ["ingrediente", "ingredientes"] : ["botella", "botellas"];
-            return (
-              <section key={sec.id} aria-labelledby={`cat-${sec.id}`}>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h2 id={`cat-${sec.id}`} className="flex items-baseline gap-2 text-base text-[var(--gold)]">
-                  {cat}
-                  <span className="text-xs font-normal tracking-normal text-[var(--muted)]">
-                    {inCat.length} {inCat.length === 1 ? unit[0] : unit[1]}
-                  </span>
-                </h2>
-                <button type="button" className="adm-btn adm-btn-sm" onClick={() => openForm("new", null, cat)}>
-                  + Agregar a {cat}
-                </button>
-                </div>
-                {inCat.length === 0 ? <p className="adm-hint">Vacía: todavía no se ve en la página.</p> : null}
-                <ul className="m-0 list-none space-y-2 p-0">
-                  {list.map((b) => {
-                    const i = inCat.indexOf(b);
-                    return (
-                      <li key={b.id} className="adm-card flex flex-wrap items-center gap-x-4 gap-y-3 p-3">
-                        <div className="adm-thumb">
-                          <BottlePicture bottle={b} />
-                        </div>
-                        <div className="min-w-[140px] flex-1">
-                          <p className="m-0 font-semibold">
-                            {b.name}
-                            {b.role === "base" ? (
-                              <span className="ml-2 rounded-full border border-[var(--gold)] px-2 py-0.5 text-[11px] font-normal text-[var(--gold)]">
-                                Base
-                              </span>
-                            ) : null}
-                            {b.demo ? (
-                              <span className="ml-2 rounded-full border border-[var(--line)] px-2 py-0.5 text-[11px] font-normal text-[var(--muted)]">
-                                Ejemplo
-                              </span>
-                            ) : null}
-                          </p>
-                          <p className="m-0 text-sm text-[var(--muted)]">
-                            {isCocktail(b)
-                              ? b.glass || b.format
-                                ? `${b.glass || b.format} · `
-                                : ""
-                              : `${b.format ? `${b.format} · ` : ""}${formatMl(b.volumeMl)} · `}
-                            <span className="text-[var(--gold-hi)]">
-                              {priceList(b).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}
-                              {shotList(b).length > 0 ? ` · Trago: ${shotList(b).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}` : ""}
-                            </span>
-                          </p>
-                          {sec.kind === "offer" && b.until ? (
-                            <p className="m-0 text-xs text-[var(--muted)]">Válida hasta el {b.until.split("-").reverse().join("/")}</p>
-                          ) : null}
-                          {b.addedBy ? (
-                            <p className="m-0 text-xs text-[var(--muted)]">Agregado por {b.addedBy}</p>
-                          ) : null}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={b.available}
-                            aria-label={`${b.name}: disponible`}
-                            className="adm-switch"
-                            onClick={() => void toggleAvailable(b)}
-                          />
-                          <span className="w-[74px] text-xs text-[var(--muted)]">
-                            {b.available ? "Disponible" : "Agotado"}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            className="adm-icon"
-                            aria-label={`Mover ${b.name} a la izquierda`}
-                            title="Mover a la izquierda"
-                            disabled={i === 0}
-                            onClick={() => void move(b, "left")}
-                          >
-                            <Arrow d="M15 5 8 12l7 7" />
-                          </button>
-                          <button
-                            type="button"
-                            className="adm-icon"
-                            aria-label={`Mover ${b.name} a la derecha`}
-                            title="Mover a la derecha"
-                            disabled={i === inCat.length - 1}
-                            onClick={() => void move(b, "right")}
-                          >
-                            <Arrow d="m9 5 7 7-7 7" />
-                          </button>
-                          <button type="button" className="adm-btn adm-btn-sm" onClick={() => openForm(b)}>
-                            Editar
-                          </button>
-                          {isOwner ? (
-                          <button
-                            type="button"
-                            className="adm-icon"
-                            aria-label={`Eliminar ${b.name}`}
-                            title="Eliminar"
-                            onClick={() =>
-                              setConfirm({
-                                title: isCocktail(b) ? `Eliminar «${b.name}»` : `Eliminar «${b.name}» · ${formatMl(b.volumeMl)}`,
-                                body: "Se quita de la carta junto con su foto. No se puede deshacer.",
-                                action: "Eliminar",
-                                run: async () => {
-                                  await call(`/api/bottles/${b.id}`, { method: "DELETE" }, "Eliminado de la carta.");
-                                },
-                              })
-                            }
-                          >
-                            <Arrow d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" />
-                          </button>
-                          ) : null}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-          </>
+            <CartaTab
+              sections={sections}
+              bottles={bottles}
+              isOwner={isOwner}
+              onAdd={(section) => openForm("new", null, section ?? "")}
+              onEdit={(b) => openForm(b)}
+              onToggle={(b) => void toggleAvailable(b)}
+              onMove={(b, dir) => void move(b, dir)}
+              onDelete={(b) =>
+                setConfirm({
+                  title: isCocktail(b) ? `Eliminar «${b.name}»` : `Eliminar «${b.name}» · ${formatMl(b.volumeMl)}`,
+                  body: "Se quita de la carta junto con su foto. No se puede deshacer.",
+                  action: "Eliminar",
+                  run: async () => {
+                    await call(`/api/bottles/${b.id}`, { method: "DELETE" }, "Eliminado de la carta.");
+                  },
+                })
+              }
+              onDeleteDemo={(count) =>
+                setConfirm({
+                  title: `Borrar ${count} elementos de ejemplo`,
+                  body: "Se quitan de la carta todo lo marcado «Ejemplo». Lo que agregaste tú no se toca.",
+                  action: "Borrar los ejemplos",
+                  run: async () => {
+                    await call("/api/bottles?demo=1", { method: "DELETE" }, "Ejemplos borrados.");
+                  },
+                })
+              }
+            />
           ) : null}
         </main>
 

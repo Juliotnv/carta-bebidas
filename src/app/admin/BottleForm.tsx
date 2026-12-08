@@ -596,7 +596,7 @@ export function BottleForm({
             className="adm-switch"
             onClick={() => setAvailable((v) => !v)}
           />
-          <span id="f-av">{available ? "Disponible" : "Agotado (se ve atenuado en la carta)"}</span>
+          <span id="f-av">{available ? "Disponible: sale en la carta" : "No disponible: no sale en la carta"}</span>
         </div>
       </div>
 

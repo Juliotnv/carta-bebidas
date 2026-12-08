@@ -166,7 +166,7 @@ export function ImageField({
                     max={90}
                     value={tolerance}
                     onChange={(e) => setTolerance(Number(e.target.value))}
-                    className="block w-full accent-[#dcae5a]"
+                    className="block w-full accent-[var(--gold)]"
                   />
                 </div>
               ) : null}

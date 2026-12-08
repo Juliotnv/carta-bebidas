@@ -196,6 +196,16 @@ Panel → Secciones → tipo "Arma tu picada (ingredientes)". Cada ingrediente l
   - Tequilas: Tres Sombreros, Don Ramón Punta de Diamante, Tequila Gila.
   - Cerveza Cristal.
 
+## Panel: la carta por secciones (versión 1.5.2)
+- En el panel, la pestaña «Carta» ya no es una lista infinita. A la izquierda hay un menú con las secciones en el mismo orden que la carta (Ofertas, Whiskies, Rones…) y el número de productos de cada una. Al elegir una, solo se ven sus productos.
+- «Todas las secciones» muestra cada sección cerrada; se abre o se cierra tocando su nombre. También hay «Abrir todas» y «Cerrar todas».
+- En el teléfono, el menú es el botón «Sección: …», que se queda arriba mientras bajas por la lista. Los botones de cada producto caben en una sola fila.
+- El buscador busca en toda la carta, no solo en la sección abierta.
+- El panel recuerda la última sección que abriste.
+- **No disponible = oculto:** al apagar el interruptor de un producto, ya no sale en la carta (ni en las ofertas ni en «Arma tu…»). En el panel queda atenuado con la etiqueta «Oculto en la carta». Al volver a encenderlo, reaparece.
+- **Modo claro, venta por trago:** al abrir una botella que se vende por trago, la opción elegida («Botella» o «Trago») tenía letras negras sobre fondo negro. Ahora se lee bien.
+- El panel usa negro y blanco puros, como la carta en modo oscuro.
+
 ## Versión móvil revisada
 Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno pequeño (360 × 640):
 - Al abrir un cóctel, la foto ya no se monta encima del nombre, y la X de cerrar no tapa la foto.

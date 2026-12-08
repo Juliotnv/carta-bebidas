@@ -1003,7 +1003,8 @@ export function getPublicData(): PublicData {
       orders: { ...settings.orders, contacts: settings.orders.contacts.filter((c) => c.available) },
     },
     sections,
-    bottles,
+    // Lo que el dueño marca como no disponible no sale en la carta (vuelve al marcarlo disponible)
+    bottles: bottles.filter((b) => b.available),
     reviews: reviews
       .filter((r) => r.status === "approved")
       .sort((a, b) => b.createdAt - a.createdAt)
