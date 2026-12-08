@@ -687,6 +687,16 @@ const BATCH_14_PHOTOS: BottlePhoto[] = [
   { file: "seed-jack-daniels-caja-v1.webp", ml: 700, names: ["Jack Daniel's"], replaces: ["seed-jack-daniels-v1.webp"] },
 ];
 
+/** Lote 15: Buchanan's Deluxe 12 con su caja (la esquina que tapaba un botón de la captura se rehízo con el otro lado de la botella). */
+const BATCH_15_PHOTOS: BottlePhoto[] = [
+  {
+    file: "seed-buchanans-deluxe-12-caja-v1.webp",
+    ml: 750,
+    names: ["Buchanan's Deluxe 12", "Buchanan's Deluxe 12 años", "Buchanan's Deluxe"],
+    replaces: ["seed-buchanans-deluxe-12.webp"],
+  },
+];
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -732,7 +742,7 @@ function sortByWhiskyType(store: Store, section: string): void {
 
 type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
 
-/** Pone fotos de botella de fábrica (lotes 10 a 14): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
+/** Pone fotos de botella de fábrica (lotes 10 a 15): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
 function addBottlePhotos(store: Store, photos: BottlePhoto[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -924,6 +934,7 @@ function seed(): Store {
   addBatch12(fresh);
   addBatch13(fresh);
   addBottlePhotos(fresh, BATCH_14_PHOTOS, "14");
+  addBottlePhotos(fresh, BATCH_15_PHOTOS, "15");
   return fresh;
 }
 
@@ -1082,6 +1093,11 @@ export function readStore(): Store {
   // Lote 14: el resto de los whiskies con su caja, una sola vez
   if (!store.batches?.includes("14")) {
     addBottlePhotos(store, BATCH_14_PHOTOS, "14");
+    writeStore(store);
+  }
+  // Lote 15: Buchanan's Deluxe 12 con su caja, una sola vez
+  if (!store.batches?.includes("15")) {
+    addBottlePhotos(store, BATCH_15_PHOTOS, "15");
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

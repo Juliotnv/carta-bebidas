@@ -129,3 +129,11 @@ Igual que los lotes 12 y 13: fotos de producto de cada marca que mandó el dueñ
 | seed-glenlivet-18-caja-v1.webp | The Glenlivet 18 años |
 | seed-jameson-black-barrel-caja-v1.webp | Jameson Black Barrel |
 | seed-jack-daniels-caja-v1.webp | Jack Daniel's |
+
+## Buchanan's Deluxe 12 con su caja (lote 15)
+
+Foto de producto de la marca que mandó el dueño del bar, recortada con su caja y sin fondo. No tiene licencia libre. La captura tenía encima un botón del buscador de imágenes, que tapaba la esquina de abajo de la botella; esa esquina se rehízo copiando el otro lado de la botella.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-buchanans-deluxe-12-caja-v1.webp | Buchanan's Deluxe 12 |

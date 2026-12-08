@@ -234,6 +234,9 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 ## Más whiskies con su caja (versión 1.5.5)
 - **Lote 14:** Ballantine's, Buchanan's Master, Chivas Regal 12 (la de 375 ml y la de 750 ml; el de 4,5 L sigue con su balancín), Johnnie Walker Blue Label y Gold Label Reserve, The Glenlivet 12, 15 y 18, Jameson Black Barrel y Jack Daniel's llevan su foto con la caja, sin fondo. Reemplazan la foto de fábrica anterior; una foto que el dueño haya subido no se toca.
 
+## Buchanan's Deluxe 12 con su caja (versión 1.5.6)
+- **Lote 15:** Buchanan's Deluxe 12 lleva su foto con la caja, sin fondo. La captura traía un botón encima de la esquina de la botella; esa esquina se rehízo con el otro lado de la botella (es simétrica).
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.
