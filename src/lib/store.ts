@@ -720,6 +720,52 @@ const BATCH_16_PHOTOS: BottlePhoto[] = [
   { file: "seed-barcelo-imperial-v1.webp", ml: 700, names: ["Barceló Imperial"] },
 ];
 
+/** Lote 17: fotos nuevas (mejores) para los rones de fábrica que ya tenían foto. La Reserva sirve para la de 700 ml y la de litro. */
+const BATCH_17_PHOTOS: BottlePhoto[] = [
+  {
+    file: "seed-havana-club-ritual-cubano-v5.webp",
+    ml: 700,
+    names: ["Havana Club Ritual Cubano"],
+    replaces: ["seed-havana-club-ritual-cubano-v4.webp"],
+  },
+  {
+    file: "seed-havana-club-anejo-especial-v5.webp",
+    ml: 700,
+    names: ["Havana Club Añejo Especial"],
+    replaces: ["seed-havana-club-anejo-especial-700-v4.webp"],
+  },
+  {
+    file: "seed-havana-club-especial-1l-v5.webp",
+    ml: 1000,
+    names: ["Havana Club Especial"],
+    replaces: ["seed-havana-club-especial-1l-v4.webp"],
+  },
+  {
+    file: "seed-havana-club-reserva-v5.webp",
+    ml: 700,
+    names: ["Havana Club Añejo Reserva", "Havana Club Reserva"],
+    replaces: ["seed-havana-club-reserva-700-v4.webp", "seed-havana-club-reserva-1l-v4.webp"],
+  },
+  {
+    file: "seed-havana-club-7-anos-v5.webp",
+    ml: 700,
+    names: ["Havana Club Añejo 7 Años", "Havana Club 7 Años"],
+    replaces: ["seed-havana-club-7-anos-v4.webp"],
+  },
+  {
+    file: "seed-santiago-de-cuba-12-v5.webp",
+    ml: 700,
+    names: ["Santiago de Cuba Extra Añejo 12 Años", "Santiago de Cuba 12 Años"],
+    replaces: ["seed-santiago-de-cuba-12-v4.webp"],
+  },
+  {
+    file: "seed-iconica-gran-anejo-v5.webp",
+    ml: 700,
+    names: ["Iconica Havana Club Gran Añejo", "Icónica Havana Club Gran Añejo"],
+    replaces: ["seed-iconica-gran-anejo-v4.webp"],
+  },
+];
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -765,7 +811,7 @@ function sortByWhiskyType(store: Store, section: string): void {
 
 type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
 
-/** Pone fotos de botella de fábrica (lotes 10 a 16): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
+/** Pone fotos de botella de fábrica (lotes 10 a 17): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
 function addBottlePhotos(store: Store, photos: BottlePhoto[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -959,6 +1005,7 @@ function seed(): Store {
   addBottlePhotos(fresh, BATCH_14_PHOTOS, "14");
   addBottlePhotos(fresh, BATCH_15_PHOTOS, "15");
   addBottlePhotos(fresh, BATCH_16_PHOTOS, "16");
+  addBottlePhotos(fresh, BATCH_17_PHOTOS, "17");
   return fresh;
 }
 
@@ -1127,6 +1174,11 @@ export function readStore(): Store {
   // Lote 16: fotos de los rones, una sola vez
   if (!store.batches?.includes("16")) {
     addBottlePhotos(store, BATCH_16_PHOTOS, "16");
+    writeStore(store);
+  }
+  // Lote 17: fotos mejores para los rones de fábrica, una sola vez
+  if (!store.batches?.includes("17")) {
+    addBottlePhotos(store, BATCH_17_PHOTOS, "17");
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

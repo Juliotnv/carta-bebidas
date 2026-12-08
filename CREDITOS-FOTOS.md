@@ -159,3 +159,17 @@ Fotos de producto de cada marca que mandó el dueño del bar, recortadas sin fon
 | seed-eminente-v1.webp | Ron Eminente |
 | seed-pacto-navio-v1.webp | Pacto Navío |
 | seed-barcelo-imperial-v1.webp | Barceló Imperial |
+
+## Fotos mejores para los rones de fábrica (lote 17)
+
+Fotos de producto de cada marca que mandó el dueño del bar para cambiar las que traía la carta, recortadas sin fondo. No tienen licencia libre. Algunas capturas tenían franjas oscuras en el borde, que se recortaron; las sombras y reflejos bajo la base de la Reserva, el Santiago de Cuba 12 y la Icónica se quitaron. La de la Reserva se usa para la botella de 700 ml y la de litro.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-havana-club-ritual-cubano-v5.webp | Havana Club Ritual Cubano |
+| seed-havana-club-anejo-especial-v5.webp | Havana Club Añejo Especial |
+| seed-havana-club-especial-1l-v5.webp | Havana Club Especial (litro) |
+| seed-havana-club-reserva-v5.webp | Havana Club Añejo Reserva (700 ml y litro) |
+| seed-havana-club-7-anos-v5.webp | Havana Club Añejo 7 Años |
+| seed-santiago-de-cuba-12-v5.webp | Santiago de Cuba Extra Añejo 12 Años |
+| seed-iconica-gran-anejo-v5.webp | Icónica Havana Club Gran Añejo |
