@@ -216,6 +216,16 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - Modo claro: la barra de abajo del carrito ahora es clara y «Vaciar carrito» se lee bien.
 - En la computadora la ficha sigue igual, en dos columnas.
 
+## Cigarros, ingredientes y whiskies con caja (versión 1.5.3)
+- **Ya nada sale con forma de cóctel por error.** Antes, todo lo que no tenía mililitros se dibujaba como una copa. Ahora cada producto sin foto lleva su dibujo:
+  - Ingredientes de «Arma tu picada»: el tostón, la yuca, el chicharrón, el queso… igual que al armar la picada. Los de la pizza y la hamburguesa, igual que en sus constructores.
+  - Sección «Cigarros»: cigarrillos, tabaco (habano o puro) o vaper, según el nombre. Se ve así en el panel, en la carta y en el carrito.
+  - Platos sin foto: el plato con cubiertos de siempre.
+- **Lote 12, whiskies con su caja:** The Glen Silver's, Chivas Regal 18 y 25, Red Label, Old Parr 12, Johnnie Walker 18, Double Black y Buchanan's 18 llevan su foto con la caja, sin fondo (se ve bien en modo claro y oscuro). Reemplazan la foto de fábrica anterior; una foto que el dueño haya subido no se toca.
+- El «Whisky escocés de la casa» queda oculto en la carta. Para que vuelva a salir, se enciende su interruptor en el panel.
+- En la repisa, una foto ancha (botella con su caja) recibe un hueco más ancho, para que la botella salga del mismo alto que las demás.
+- El pie de la carta muestra la versión real del instalador. Antes decía «1.5.0» aunque se instalara una versión más nueva.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

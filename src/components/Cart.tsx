@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Bottle, Currency, PublicData } from "@/lib/types";
+import type { Bottle, Currency, PublicData, SectionKind } from "@/lib/types";
 import { commonCurrencies, formatMoney, priceList } from "@/lib/money";
 import { buildOrderText, lineLabel, makeLine, isMakerKey, isPlateKey, makerKindOf, MAX_QTY, totalIn, whatsappLink, type CartLine } from "@/lib/order";
 import { BottlePicture } from "./BottlePicture";
@@ -53,11 +53,14 @@ export function CartProvider({
   bottles,
   orders,
   business,
+  kinds = {},
   children,
 }: {
   bottles: Bottle[];
   orders: PublicData["settings"]["orders"];
   business: string;
+  /** Tipo de cada sección por su nombre, para dibujar cada producto con su forma. */
+  kinds?: Record<string, SectionKind>;
   children: React.ReactNode;
 }) {
   const [items, setItems] = useState<Item[]>([]);
@@ -128,6 +131,7 @@ export function CartProvider({
               lines={lines}
               orders={orders}
               business={business}
+              kinds={kinds}
               onClose={() => setIsOpen(false)}
               setQty={setQty}
               remove={remove}
@@ -191,6 +195,7 @@ function CartDrawer({
   lines,
   orders,
   business,
+  kinds,
   onClose,
   setQty,
   remove,
@@ -199,6 +204,7 @@ function CartDrawer({
   lines: CartLine[];
   orders: PublicData["settings"]["orders"];
   business: string;
+  kinds: Record<string, SectionKind>;
   onClose: () => void;
   setQty: (id: string, qty: number) => void;
   remove: (id: string) => void;
@@ -328,7 +334,7 @@ function CartDrawer({
                   return (
                     <li key={l.key} className="cart-line">
                       <div className="cart-thumb">
-                        {isPlateKey(l.key) ? <PlateMini /> : isMakerKey(l.key) ? <MakerMini kind={makerKindOf(l.key)} /> : <BottlePicture bottle={l.bottle} />}
+                        {isPlateKey(l.key) ? <PlateMini /> : isMakerKey(l.key) ? <MakerMini kind={makerKindOf(l.key)} /> : <BottlePicture bottle={l.bottle} kind={kinds[l.bottle.category]} />}
                       </div>
                       <div className="cart-info">
                         <p className="cart-name">{lineLabel(l.bottle, l.shot)}</p>

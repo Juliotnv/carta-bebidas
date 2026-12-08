@@ -86,3 +86,18 @@ Fotos de Wikimedia Commons y de Open Food Facts, recortadas y sin fondo. Las de 
 | seed-don-ramon-v1.webp | Don Ramón (lote 11) | https://commons.wikimedia.org/wiki/File:Butelka_tequili_Casa_Don_Ramon_przy_zbiorniku_wodnym.jpg | Jakub Sutuła | CC BY-SA 4.0 |
 
 Lo mejor es reemplazarlas por fotos de las botellas reales del local. Se cambian desde el panel, en la ficha de cada producto.
+
+## Whiskies con su caja (lote 12)
+
+Fotos de producto de cada marca que el dueño del bar mandó como capturas de pantalla. Se recortaron junto con su caja y se les quitó el fondo. No tienen licencia libre: son las fotos oficiales de cada marca, usadas para mostrar el producto que se vende.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-glen-silvers-caja-v1.webp | The Glen Silver's |
+| seed-chivas-18-caja-v1.webp | Chivas Regal 18 años |
+| seed-chivas-25-caja-v1.webp | Chivas Regal 25 años |
+| seed-jw-red-caja-v1.webp | Johnnie Walker Red Label |
+| seed-old-parr-caja-v1.webp | Grand Old Parr 12 años |
+| seed-jw-18-caja-v1.webp | Johnnie Walker 18 años |
+| seed-jw-double-black-caja-v1.webp | Johnnie Walker Double Black |
+| seed-buchanans-18-caja-v1.webp | Buchanan's 18 años |

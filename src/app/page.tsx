@@ -25,7 +25,12 @@ export default function Home() {
   return (
     <>
       <BarBackground />
-      <CartProvider bottles={bottles} orders={settings.orders} business={settings.businessName}>
+      <CartProvider
+        bottles={bottles}
+        orders={settings.orders}
+        business={settings.businessName}
+        kinds={Object.fromEntries(sections.map((x) => [x.name, x.kind]))}
+      >
       <div className="site" id="inicio">
         <SiteHeader settings={settings} hasReviews={settings.reviews.mode !== "off" || reviews.length > 0} />
         <main>

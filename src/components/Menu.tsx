@@ -8,6 +8,7 @@ import { discountPercent, formatMoney, oldPriceList, priceList, shotList } from 
 import { lineKey } from "@/lib/order";
 import { Stepper, useCart } from "./Cart";
 import { BottlePicture } from "./BottlePicture";
+import { DishArt } from "./FoodArt";
 import { PlateBuilder } from "./PlateBuilder";
 import { FoodBuilder } from "./FoodBuilder";
 import { MakerMini, PlateMini } from "./PlateMini";
@@ -31,9 +32,11 @@ function Ornament({ children }: { children: React.ReactNode }) {
 
 function Row({
   bottles,
+  kindOf,
   onPick,
 }: {
   bottles: Bottle[];
+  kindOf: (bottle: Bottle) => SectionKind;
   onPick: (bottle: Bottle) => void;
 }) {
   const scroller = useRef<HTMLUListElement>(null);
@@ -57,6 +60,27 @@ function Row({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
+  }, [measure, bottles]);
+
+  // Las fotos anchas (botella con su caja) piden un hueco más ancho en la repisa, para no verse chiquitas
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const fit = (im: HTMLImageElement) => {
+      if (!im.naturalWidth) return;
+      im.closest<HTMLElement>(".bar-item")?.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(3));
+      measure();
+    };
+    const off: (() => void)[] = [];
+    for (const im of Array.from(el.querySelectorAll<HTMLImageElement>(".bar-shot img"))) {
+      if (im.complete) fit(im);
+      else {
+        const on = () => fit(im);
+        im.addEventListener("load", on, { once: true });
+        off.push(() => im.removeEventListener("load", on));
+      }
+    }
+    return () => off.forEach((f) => f());
   }, [measure, bottles]);
 
   function go(dir: -1 | 1) {
@@ -140,19 +164,18 @@ function Row({
         {bottles.map((bottle) => {
           const prices = priceList(bottle);
           return (
-          <li key={bottle.id} className="bar-item">
+          <li key={bottle.id} className="bar-item" style={{ ["--k" as string]: bottleScale(bottle.volumeMl) }}>
             <button
               type="button"
               className={`bar-bottle${bottle.available ? "" : " is-out"}`}
               onClick={() => onPick(bottle)}
               aria-label={`${bottle.name}${isCocktail(bottle) ? "" : ", " + (bottle.format ? bottle.format + ", " : "") + formatMl(bottle.volumeMl)}. Ver precio`}
-              style={{ ["--k" as string]: bottleScale(bottle.volumeMl) }}
             >
               <span className="bar-shot">
-                <BottlePicture bottle={bottle} />
+                <BottlePicture bottle={bottle} kind={kindOf(bottle)} />
               </span>
               <span className="bar-mirror" aria-hidden="true">
-                <BottlePicture bottle={bottle} />
+                <BottlePicture bottle={bottle} kind={kindOf(bottle)} />
               </span>
               <span className="bar-label">
                 <span className="bar-name">{bottle.name}</span>
@@ -180,17 +203,6 @@ function Row({
         })}
       </ul>
     </div>
-  );
-}
-
-export function PlateArt() {
-  return (
-    <svg className="plate-art" viewBox="0 0 120 90" aria-hidden="true">
-      <ellipse cx="60" cy="52" rx="50" ry="24" fill="none" stroke="currentColor" strokeWidth="2.5" />
-      <ellipse cx="60" cy="52" rx="33" ry="14" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
-      <path d="M24 22v20M30 22v20M36 22v20M30 42v26" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
-      <path d="M92 22c-6 4-8 12-6 22h6V22Zm0 22v24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
-    </svg>
   );
 }
 
@@ -292,14 +304,14 @@ export function Detail({
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={`/api/imagenes/${bottle.image}`} alt={bottle.name} draggable={false} />
               ) : (
-                <PlateArt />
+                <DishArt bottle={bottle} kind={kind} />
               )}
               {isOffer ? <span className="oferta-badge">Oferta{pct > 0 ? ` −${pct}%` : ""}</span> : null}
             </div>
           ) : null
         ) : (
           <div className="bar-card-art" style={{ ["--k" as string]: Math.min(1.1, bottleScale(bottle.volumeMl)) }}>
-            <BottlePicture bottle={bottle} />
+            <BottlePicture bottle={bottle} kind={kind} />
           </div>
         )}
 
@@ -455,7 +467,7 @@ function DishGrid({ dishes, onPick }: { dishes: Bottle[]; onPick: (b: Bottle) =>
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={`/api/imagenes/${d.image}`} alt="" loading="lazy" draggable={false} />
                 ) : (
-                  <PlateArt />
+                  <DishArt bottle={d} />
                 )}
                 {!d.available ? <span className="dish-out">Agotado</span> : null}
               </span>
@@ -647,7 +659,7 @@ export function Menu({
             </div>
           ) : (
           <div key={searching ? `q-${q}` : active} className="bar-row-in">
-            {shelf.length > 0 ? <Row bottles={shelf} onPick={(b) => setPickedId(b.id)} /> : null}
+            {shelf.length > 0 ? <Row bottles={shelf} kindOf={kindOf} onPick={(b) => setPickedId(b.id)} /> : null}
             {dishes.length > 0 ? <DishGrid dishes={dishes} onPick={(b) => setPickedId(b.id)} /> : null}
           </div>
           )

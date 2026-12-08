@@ -582,7 +582,7 @@ function addBatch9(store: Store): void {
 }
 
 /** Lote 10: fotos reales recortadas para las botellas (solo a las que no tienen foto). Fuentes en CREDITOS-FOTOS.md. */
-const BATCH_10_PHOTOS: { file: string; ml: number; names: string[] }[] = [
+const BATCH_10_PHOTOS: BottlePhoto[] = [
   { file: "seed-jameson-v1.webp", ml: 700, names: ["Jameson"] },
   { file: "seed-jameson-black-barrel-v1.webp", ml: 700, names: ["Jameson Black Barrel"] },
   { file: "seed-ballantines-v1.webp", ml: 700, names: ["Ballantine's"] },
@@ -612,13 +612,38 @@ const BATCH_10_PHOTOS: { file: string; ml: number; names: string[] }[] = [
 ];
 
 /** Lote 11: dos fotos más de botellas, de una segunda búsqueda. Fuentes en CREDITOS-FOTOS.md. */
-const BATCH_11_PHOTOS: { file: string; ml: number; names: string[] }[] = [
+const BATCH_11_PHOTOS: BottlePhoto[] = [
   { file: "seed-glenlivet-18-v1.webp", ml: 700, names: ["The Glenlivet 18 años"] },
   { file: "seed-don-ramon-v1.webp", ml: 750, names: ["Don Ramón"] },
 ];
 
-/** Pone fotos de botella de fábrica (lotes 10 y 11): solo a las botellas que no tienen foto. */
-function addBottlePhotos(store: Store, photos: { file: string; ml: number; names: string[] }[], batch: string): void {
+/**
+ * Lote 12: fotos de whisky con su caja, que mandó el dueño. Van a las botellas sin foto y
+ * reemplazan la foto de fábrica anterior (replaces), pero nunca una foto subida por el dueño.
+ */
+const BATCH_12_PHOTOS: BottlePhoto[] = [
+  { file: "seed-glen-silvers-caja-v1.webp", ml: 1000, names: ["The Glen Silver's"] },
+  { file: "seed-chivas-18-caja-v1.webp", ml: 750, names: ["Chivas Regal 18 años"] },
+  { file: "seed-chivas-25-caja-v1.webp", ml: 700, names: ["Chivas Regal 25 años"] },
+  { file: "seed-jw-red-caja-v1.webp", ml: 1000, names: ["Johnnie Walker Red Label"], replaces: ["seed-jw-red-v1.webp"] },
+  { file: "seed-old-parr-caja-v1.webp", ml: 750, names: ["Grand Old Parr 12 años"], replaces: ["seed-old-parr-v1.webp"] },
+  { file: "seed-jw-18-caja-v1.webp", ml: 750, names: ["Johnnie Walker 18 años"], replaces: ["seed-jw-18-v1.webp"] },
+  { file: "seed-jw-double-black-caja-v1.webp", ml: 750, names: ["Johnnie Walker Double Black"], replaces: ["seed-jw-double-black-v1.webp"] },
+  { file: "seed-buchanans-18-caja-v1.webp", ml: 750, names: ["Buchanan's 18 años"] },
+];
+
+/** Lote 12 completo: las fotos con caja y el «Whisky escocés de la casa» fuera de la carta (se puede volver a activar). */
+function addBatch12(store: Store): void {
+  addBottlePhotos(store, BATCH_12_PHOTOS, "12");
+  for (const b of store.bottles) {
+    if (b.name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim() === "whisky escoces de la casa") b.available = false;
+  }
+}
+
+type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
+
+/** Pone fotos de botella de fábrica (lotes 10, 11 y 12): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
+function addBottlePhotos(store: Store, photos: BottlePhoto[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const from = path.join(process.cwd(), "public", "semillas");
@@ -632,7 +657,7 @@ function addBottlePhotos(store: Store, photos: { file: string; ml: number; names
     }
     const names = r.names.map(norm);
     for (const b of store.bottles) {
-      if (bottleSections.has(b.category) && !b.image && names.includes(norm(b.name))) b.image = r.file;
+      if (bottleSections.has(b.category) && (!b.image || r.replaces?.includes(b.image)) && names.includes(norm(b.name))) b.image = r.file;
     }
     // También queda en la biblioteca de fotos, para usarla en otras botellas
     const id = `seed-${r.file.replace(/\.webp$/, "")}`;
@@ -806,6 +831,7 @@ function seed(): Store {
   addBatch9(fresh);
   addBottlePhotos(fresh, BATCH_10_PHOTOS, "10");
   addBottlePhotos(fresh, BATCH_11_PHOTOS, "11");
+  addBatch12(fresh);
   return fresh;
 }
 
@@ -949,6 +975,11 @@ export function readStore(): Store {
   // Lote 11: dos fotos más de botellas, una sola vez
   if (!store.batches?.includes("11")) {
     addBottlePhotos(store, BATCH_11_PHOTOS, "11");
+    writeStore(store);
+  }
+  // Lote 12: whiskies con su caja y el whisky de la casa oculto, una sola vez
+  if (!store.batches?.includes("12")) {
+    addBatch12(store);
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

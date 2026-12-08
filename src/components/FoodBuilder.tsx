@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Bottle } from "@/lib/types";
 import { formatMoney, priceList } from "@/lib/money";
 import { makeLine, makerKey, MAX_MAKER, type MakerKind } from "@/lib/order";
-import { pieceSvg } from "@/lib/ingredientArt";
 import {
   BURGER_DEFS,
   cheeseSvg,
@@ -19,6 +18,7 @@ import {
   type Layer,
 } from "@/lib/builderArt";
 import { useCart } from "./Cart";
+import { IngredientArtFor } from "./IngredientThumb";
 
 type Pick = { uid: number; id: string };
 
@@ -30,33 +30,6 @@ const MAX_EXTRAS = 8;
 const svg = (html: string, className: string, style?: React.CSSProperties) => (
   <span className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />
 );
-
-function Photo({ src, className, style }: { src: string; className: string; style?: React.CSSProperties }) {
-  /* eslint-disable-next-line @next/next/no-img-element */
-  return <img src={`/api/imagenes/${src}`} alt="" className={className} style={style} draggable={false} />;
-}
-
-/** El dibujo del ingrediente en su botón redondo. */
-function TokenArt({ item, kind }: { item: Bottle; kind: MakerKind }) {
-  if (item.image) return <Photo src={item.image} className="mk-token-photo" />;
-  if (kind === "pizza") {
-    const t = toppingKind(item.name);
-    if (t === "queso") return svg(pieceSvg("queso", 2), "mk-token-one");
-    return (
-      <>
-        {[
-          [36, 38],
-          [64, 42],
-          [48, 66],
-        ].map(([x, y], i) => (
-          <span key={i} className="mk-token-piece" style={{ left: `${x}%`, top: `${y}%` }} dangerouslySetInnerHTML={{ __html: toppingSvg(t, i + 1) }} />
-        ))}
-      </>
-    );
-  }
-  const l = layerKind(item.name);
-  return svg(layerSvg(l, 1), "mk-token-layer", { height: `${Math.max(14, LAYER_SPEC[l].h * 0.62)}%` });
-}
 
 export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind }) {
   const cart = useCart();
@@ -236,7 +209,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           aria-label={`Agregar ${it.name}${p ? `, ${formatMoney(p.cents, p.currency)}` : ""}${n ? `. Llevas ${n}` : ""}`}
         >
           <span className="mk-token-art">
-            <TokenArt item={it} kind={kind} />
+            <IngredientArtFor item={it} kind={kind} />
             {n > 0 ? (
               <span key={n} className="mk-badge">
                 {n}

@@ -2,6 +2,8 @@ import type { Settings } from "@/lib/types";
 import { networkLabel } from "@/lib/social";
 import { dayLabel, fmtTime } from "@/lib/hours";
 import { CookieSettingsButton } from "./CookieBanner";
+// La versión que se muestra es la del instalador, para no tener que cambiarla a mano
+import desktop from "../../escritorio/package.json";
 
 export function SiteFooter({ settings }: { settings: Settings }) {
   const name = settings.businessName || "Carta de bebidas";
@@ -63,7 +65,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
             Acceso del personal
           </a>
         </p>
-        <p className="site-ver" style={{ opacity: 0.5, fontSize: 12 }}>Versión 1.5.0 · diciembre 2026</p>
+        <p className="site-ver" style={{ opacity: 0.5, fontSize: 12 }}>Versión {desktop.version} · diciembre 2026</p>
       </div>
     </footer>
   );

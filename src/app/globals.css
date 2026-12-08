@@ -361,7 +361,8 @@ html.bar-locked {
 
 .bar-item {
   --w: clamp(150px, 19vw, 300px);
-  flex: 0 0 var(--w);
+  /* Una foto ancha (botella con su caja, --ar = ancho/alto) pide su ancho a la altura de la repisa, hasta 2,2 veces */
+  flex: 0 0 max(var(--w), min(calc(var(--ar, 0) * var(--S) * var(--k, 1) * 0.84 + 12px), calc(var(--w) * 2.2)));
   scroll-snap-align: center;
   min-width: 0;
 }
@@ -989,9 +990,10 @@ html.bar-locked {
   overflow: hidden;
   background: radial-gradient(circle at 50% 70%, rgba(var(--gl), 0.14), var(--field) 75%);
   border-radius: 8px;
+  color: rgba(var(--gl), 0.72);
 }
-.adm-thumb img,
-.adm-thumb svg {
+.adm-thumb > img,
+.adm-thumb > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -999,6 +1001,9 @@ html.bar-locked {
   object-fit: contain;
   object-position: bottom;
 }
+.adm-thumb > .plate-art { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+/* Ingredientes (picada, pizza, hamburguesa): su dibujo en una caja cuadrada centrada */
+.ing-thumb { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1; transform: translateY(-50%); display: block; }
 .adm-switch {
   position: relative;
   width: 46px;
@@ -1346,6 +1351,7 @@ html[data-cookies="open"] .cart-fab { bottom: 168px; }
 .cart-line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(var(--gl), 0.16); align-items: start; }
 .cart-thumb { width: 64px; height: 88px; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.25); border-radius: 10px; padding: 4px; }
 .cart-thumb .bar-art { max-height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.cart-thumb .plate-art { width: 100%; align-self: center; color: rgba(var(--gl), 0.7); }
 .cart-name { margin: 0 0 2px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .cart-controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 .cart-line-total { margin: 0; font-weight: 700; color: var(--gold-hi); white-space: nowrap; }

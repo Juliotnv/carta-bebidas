@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { BottlePicture } from "@/components/BottlePicture";
+import { smokeOf } from "@/components/FoodArt";
+import { FoodArtDefs } from "@/components/IngredientThumb";
 import { formatMl, isCocktail } from "@/lib/format";
 import { formatMoney, priceList, shotList } from "@/lib/money";
 import type { Bottle, Section, SectionKind } from "@/lib/types";
@@ -17,7 +19,8 @@ const ALL = "__todas";
 /** La sección elegida se recuerda en este equipo */
 const KEY = "adm_seccion";
 
-function unitFor(kind: SectionKind): [string, string] {
+function unitFor(kind: SectionKind, name: string): [string, string] {
+  if (smokeOf({ name: "", description: "", category: name }, kind)) return ["producto", "productos"];
   if (kind === "cocktail") return ["cóctel", "cócteles"];
   if (kind === "dish") return ["plato", "platos"];
   if (kind === "offer") return ["oferta", "ofertas"];
@@ -79,6 +82,7 @@ export function CartaTab({ sections, bottles, isOwner, onAdd, onEdit, onToggle, 
 
   return (
     <div className="space-y-4">
+      <FoodArtDefs />
       <div className="cat-tools">
         <button type="button" className="adm-btn adm-btn-gold" onClick={() => onAdd(showAll || q ? undefined : current?.name)}>
           + Agregar a la carta
@@ -197,7 +201,7 @@ export function CartaTab({ sections, bottles, isOwner, onAdd, onEdit, onToggle, 
               const inCat = bottles.filter((b) => b.category === cat);
               const list = inCat.filter((b) => !q || b.name.toLowerCase().includes(q));
               if (q && list.length === 0) return null;
-              const unit = unitFor(sec.kind);
+              const unit = unitFor(sec.kind, sec.name);
               const off = inCat.filter((b) => !b.available).length;
               const isOpen = !showAll || !!open[sec.id];
               const listId = `cat-list-${sec.id}`;
@@ -253,7 +257,7 @@ export function CartaTab({ sections, bottles, isOwner, onAdd, onEdit, onToggle, 
                           return (
                             <li key={b.id} className={`adm-card adm-row${b.available ? "" : " is-off"}`}>
                               <div className="adm-thumb">
-                                <BottlePicture bottle={b} />
+                                <BottlePicture bottle={b} kind={sec.kind} />
                               </div>
                               <div className="min-w-0">
                                 <p className="adm-row-name">
