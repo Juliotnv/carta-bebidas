@@ -226,6 +226,11 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - En la repisa, una foto ancha (botella con su caja) recibe un hueco más ancho, para que la botella salga del mismo alto que las demás.
 - El pie de la carta muestra la versión real del instalador. Antes decía «1.5.0» aunque se instalara una versión más nueva.
 
+## Botellas más chicas y whiskies en orden (versión 1.5.4)
+- **Todas las botellas se ven un poco más chicas en la repisa.** Las de 700 ml quedan un poco más chicas que las de 750 ml, y las de litro siguen siendo las más altas.
+- **Lote 13, más whiskies con su caja:** Johnnie Walker Black Label (la misma foto para la de 750 ml y la de litro), el Chivas Regal 12 de 4,5 L con su balancín, Crown Royal con su bolsa y Jameson. Reemplazan la foto de fábrica anterior; una foto que el dueño haya subido no se toca.
+- **La sección Whiskies queda ordenada por tipo y, dentro de cada tipo, por nombre:** primero los escoceses blended, luego los single malt, el irlandés, el americano y el canadiense. Se ordena una sola vez al actualizar; después el orden se puede seguir cambiando a mano con las flechas de cada botella en el panel.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

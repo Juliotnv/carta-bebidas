@@ -29,9 +29,10 @@ export const isCocktail = (b: { volumeMl: number }) => b.volumeMl === 0;
 
 /** Escala de la botella según su contenido: 350 ml bien más baja, 1 L la más alta. */
 export function bottleScale(ml: number): number {
-  if (ml <= 0) return 0.95;
-  const k = 1.14 * Math.pow(Math.max(ml, 100) / 1000, 0.5);
-  return Math.min(1.2, Math.max(0.58, k));
+  if (ml <= 0) return 0.84;
+  // 700 ml ≈ 0,76 · 750 ml ≈ 0,83 · litro ≈ 1,02; las de menos de 750 ml un poco más chicas
+  const k = 1.02 * Math.pow(Math.max(ml, 100) / 1000, 0.7) * (ml < 750 ? 0.96 : 1);
+  return Math.min(1.12, Math.max(0.5, k));
 }
 
 /** Color de botella genérica cuando no hay foto, según el nombre. */

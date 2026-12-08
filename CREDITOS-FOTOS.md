@@ -101,3 +101,14 @@ Fotos de producto de cada marca que el dueño del bar mandó como capturas de pa
 | seed-jw-18-caja-v1.webp | Johnnie Walker 18 años |
 | seed-jw-double-black-caja-v1.webp | Johnnie Walker Double Black |
 | seed-buchanans-18-caja-v1.webp | Buchanan's 18 años |
+
+## Más whiskies con su caja (lote 13)
+
+Igual que el lote 12: fotos de producto de cada marca que mandó el dueño del bar, recortadas con su caja y sin fondo. No tienen licencia libre.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-jw-black-caja-v1.webp | Johnnie Walker Black Label (la de 750 ml y la de litro) |
+| seed-chivas-12-45l-caja-v1.webp | Chivas Regal 12 años 4,5 L (balancín) |
+| seed-crown-royal-caja-v1.webp | Crown Royal |
+| seed-jameson-caja-v1.webp | Jameson |

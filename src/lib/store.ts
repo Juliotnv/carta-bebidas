@@ -640,6 +640,67 @@ function addBatch12(store: Store): void {
   }
 }
 
+/** Lote 13: más fotos con caja del dueño (Black Label también para la de litro) y los whiskies ordenados. */
+const BATCH_13_PHOTOS: BottlePhoto[] = [
+  {
+    file: "seed-jw-black-caja-v1.webp",
+    ml: 750,
+    names: ["Johnnie Walker Black Label", "Johnnie Walker Black Label (litro)"],
+    replaces: ["seed-jw-black-v1.webp"],
+  },
+  {
+    file: "seed-chivas-12-45l-caja-v1.webp",
+    ml: 4500,
+    names: ["Chivas Regal 12 años 4,5 L (balancín)"],
+    replaces: ["seed-chivas-12-45l-v1.webp"],
+  },
+  { file: "seed-crown-royal-caja-v1.webp", ml: 750, names: ["Crown Royal"], replaces: ["seed-crown-royal-v2.webp"] },
+  { file: "seed-jameson-caja-v1.webp", ml: 700, names: ["Jameson"], replaces: ["seed-jameson-v1.webp"] },
+];
+
+function addBatch13(store: Store): void {
+  addBottlePhotos(store, BATCH_13_PHOTOS, "13");
+  for (const sec of store.sections) {
+    if (sec.kind === "bottle" && /whisk/i.test(sec.name)) sortByWhiskyType(store, sec.name);
+  }
+}
+
+/** Orden de los tipos de whisky en la carta: escocés blended, single malt, irlandés, americano, canadiense, japonés, otros. */
+function whiskyType(b: Bottle): number {
+  const t = `${b.name} ${b.description ?? ""}`.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  if (/single malt|glenlivet|glenfiddich|macallan|glenmorangie|balvenie|laphroaig|lagavulin|talisker|ardbeg|singleton|dalmore/.test(t)) return 1;
+  if (/irland|irish|jameson|bushmills|tullamore/.test(t)) return 2;
+  if (/tennessee|bourbon|kentucky|americano|jack daniel|jim beam|maker'?s mark|wild turkey|woodford/.test(t)) return 3;
+  if (/canad|crown royal/.test(t)) return 4;
+  if (/japon|japanese|suntory|hibiki|nikka|yamazaki|hakushu|toki/.test(t)) return 5;
+  if (/escoc|scotch|blended|chivas|johnnie walker|buchanan|ballantine|old parr|glen silver|dewar|cutty sark|famous grouse|white horse/.test(t)) return 0;
+  return 6;
+}
+
+/**
+ * Ordena una sección por tipo de whisky y luego alfabéticamente (sin el «The» del principio),
+ * y a igual nombre la botella más chica primero. Solo mueve las botellas de esa sección:
+ * ocupan los mismos lugares de la lista que antes.
+ */
+function sortByWhiskyType(store: Store, section: string): void {
+  const slots: number[] = [];
+  store.bottles.forEach((b, i) => {
+    if (b.category === section) slots.push(i);
+  });
+  const key = (b: Bottle) => b.name.replace(/^the\s+/i, "");
+  const sorted = slots
+    .map((i) => store.bottles[i])
+    .sort(
+      (a, b) =>
+        whiskyType(a) - whiskyType(b) ||
+        key(a).localeCompare(key(b), "es", { numeric: true, sensitivity: "base" }) ||
+        a.volumeMl - b.volumeMl,
+    );
+  slots.forEach((slot, n) => {
+    store.bottles[slot] = sorted[n];
+  });
+}
+
 type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
 
 /** Pone fotos de botella de fábrica (lotes 10, 11 y 12): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
@@ -832,6 +893,7 @@ function seed(): Store {
   addBottlePhotos(fresh, BATCH_10_PHOTOS, "10");
   addBottlePhotos(fresh, BATCH_11_PHOTOS, "11");
   addBatch12(fresh);
+  addBatch13(fresh);
   return fresh;
 }
 
@@ -980,6 +1042,11 @@ export function readStore(): Store {
   // Lote 12: whiskies con su caja y el whisky de la casa oculto, una sola vez
   if (!store.batches?.includes("12")) {
     addBatch12(store);
+    writeStore(store);
+  }
+  // Lote 13: más whiskies con caja y la sección de whiskies ordenada por tipo y nombre, una sola vez
+  if (!store.batches?.includes("13")) {
+    addBatch13(store);
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había
