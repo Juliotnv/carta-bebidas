@@ -1,0 +1,22 @@
+node_modules
+.next
+.env
+.env.*
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# Datos del negocio: usuarios, clave secreta y fotos subidas (nunca al repositorio)
+datos-carta
+datos-prueba
+
+# App de escritorio: compilados e instaladores
+escritorio/node_modules
+escritorio/app
+escritorio/instalador
+*.exe
+*.parte
+*.zip
+
+# Conector para publicar en internet (se descarga solo)
+cloudflared.exe

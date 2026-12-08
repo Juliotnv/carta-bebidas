@@ -1,0 +1,72 @@
+/** 1000 -> "1.000" (punto como separador de miles, como en la carta). */
+export function groupThousands(n: number): string {
+  const s = String(Math.round(n));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+export function formatMl(ml: number): string {
+  return `${groupThousands(ml)} ml`;
+}
+
+/** Devuelve el precio partido: número y moneda, por ejemplo ["1.200", "CUP"]. */
+export function priceParts(cents: number, currency: string): [string, string] {
+  const whole = Math.floor(cents / 100);
+  const rest = cents % 100;
+  const number =
+    rest === 0
+      ? groupThousands(whole)
+      : `${groupThousands(whole)},${String(rest).padStart(2, "0")}`;
+  return [number, currency.trim()];
+}
+
+export function formatPrice(cents: number, currency: string): string {
+  const [n, c] = priceParts(cents, currency);
+  return c ? `${n} ${c}` : n;
+}
+
+/** Los cócteles se guardan con 0 ml: no tienen tamaño de botella. */
+export const isCocktail = (b: { volumeMl: number }) => b.volumeMl === 0;
+
+/** Escala de la botella según su contenido: 350 ml bien más baja, 1 L la más alta. */
+export function bottleScale(ml: number): number {
+  if (ml <= 0) return 0.95;
+  const k = 1.14 * Math.pow(Math.max(ml, 100) / 1000, 0.5);
+  return Math.min(1.2, Math.max(0.58, k));
+}
+
+/** Color de botella genérica cuando no hay foto, según el nombre. */
+export function toneFor(name: string): number {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return h % 5;
+}
+
+/** "Selección de Rones" → "rones" (para enlaces dentro de la página). */
+export function slug(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Fecha de hoy (AAAA-MM-DD) en la zona horaria del local. */
+export function todayIn(timeZone: string): string {
+  try {
+    return new Date().toLocaleDateString("en-CA", { timeZone });
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+/** Días que faltan para el último día de una oferta (0 = termina hoy). Negativo = ya venció. */
+export function daysLeft(until: string, today: string): number {
+  return Math.round((Date.parse(`${until}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+}
+
+/** 2026-11-30 → 30/11 */
+export function shortDate(iso: string): string {
+  const [, m, d] = iso.split("-");
+  return `${d}/${m}`;
+}

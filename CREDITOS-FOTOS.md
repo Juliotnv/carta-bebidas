@@ -1,0 +1,86 @@
+# Créditos de fotos
+
+Las fotos de estas botellas se tomaron de fuentes con licencia libre. Se recortaron y se les quitó el fondo. Las licencias CC BY-SA piden mencionar la fuente; esta hoja cumple con eso.
+
+| Archivo | Origen | Licencia |
+|---|---|---|
+| public/semillas/seed-disaronno-v2.webp | Wikimedia Commons, «File:Disaronno Originale.jpg» — https://commons.wikimedia.org/wiki/File:Disaronno_Originale.jpg | CC BY-SA 3.0 |
+| public/semillas/seed-chambord-v2.webp | Wikimedia Commons, «File:Chambord Liqueur 01.jpg» — https://commons.wikimedia.org/wiki/File:Chambord_Liqueur_01.jpg | CC BY-SA 4.0 |
+| public/semillas/seed-frangelico-v2.webp | Open Food Facts, producto 8004160660304 (foto frontal) — https://world.openfoodfacts.org/product/8004160660304 | CC BY-SA 3.0 |
+| public/semillas/seed-crown-royal-v2.webp | Foto anterior de la carta, con los trozos que faltaban rellenados | — |
+
+## Cócteles (lote 9)
+
+Fotos de Wikimedia Commons, recortadas y sin fondo. Autor y licencia de cada una:
+
+| Archivo (public/semillas/) | Foto original | Autor | Licencia |
+|---|---|---|---|
+| seed-coc-mojito-v1.webp | https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0072.jpg | Ralf Roletschek | CC BY-SA 3.0 |
+| seed-coc-cuba-libre-v1.webp | https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0056.jpg | Ralf Roletschek | CC BY-SA 3.0 |
+| seed-coc-gin-tonic-v1.webp | https://commons.wikimedia.org/wiki/File:Gin_and_Tonic_with_ingredients.jpg | NotFromUtrecht | CC BY-SA 3.0 |
+| seed-coc-pina-colada-v1.webp | https://commons.wikimedia.org/wiki/File:Pi%C3%B1a_Colada.jpg | Barmix (de.wikipedia) | Dominio público |
+| seed-coc-screwdriver-v1.webp | https://commons.wikimedia.org/wiki/File:Screwdriver,_Birmingham-Shuttlesworth_International_Airport,_Birmingham_AL.jpg | John Phelan | CC BY-SA 3.0 |
+| seed-coc-ron-collins-v1.webp | https://commons.wikimedia.org/wiki/File:VTR_-_Tom_Collins.jpg | Edsel L | CC BY-SA 2.0 |
+| seed-coc-long-island-v1.webp | https://commons.wikimedia.org/wiki/File:Long_Island_Iced_Teas.jpg | Eduardo Quagliato | CC BY 2.0 |
+| seed-coc-margarita-original-v1.webp | https://commons.wikimedia.org/wiki/File:MargaritaReal.jpg | Akke Monasso | CC BY-SA 3.0 |
+| seed-coc-sangria-v1.webp | https://commons.wikimedia.org/wiki/File:Red_Wine_Sangria_with_lemon,_lime,_apple,_and_orange_served_in_a_glass_-_Evan_Swigart.jpg | Evan Swigart | CC BY 2.0 |
+| seed-coc-caipirinha-v1.webp | https://commons.wikimedia.org/wiki/File:Caipirinha_with_lime.jpg | rawpixel.com | CC0 |
+| seed-coc-daiquiri-v1.webp | https://commons.wikimedia.org/wiki/File:Classic_Daiquiri_in_Cocktail_Glass.jpg | Will Shenton | CC BY-SA 3.0 |
+| seed-coc-limonada-v1.webp | https://commons.wikimedia.org/wiki/File:Lemonade_-_27682817724.jpg | HarshLight | CC BY 2.0 |
+| seed-coc-jugo-tomate-v1.webp | https://commons.wikimedia.org/wiki/File:Tomato_juice_316744.jpg | PublicDomainPictures | CC0 |
+| seed-coc-tequila-sunrise-v1.webp | https://commons.wikimedia.org/wiki/File:Tequila_Sunrise_(5084102035).jpg | TheCulinaryGeek | CC BY 2.0 |
+| seed-coc-michelada-cristal-v1.webp | https://commons.wikimedia.org/wiki/File:Michelada_mexicana.jpg | Martintoy | CC BY-SA 3.0 |
+| seed-coc-michelada-lander-v1.webp | https://commons.wikimedia.org/wiki/File:Michelada_2.jpg | Popo le Chien | CC BY-SA 3.0 |
+| seed-coc-chelada-v1.webp | https://commons.wikimedia.org/wiki/File:Persian_Lime_Gose.jpg | JIP | CC BY-SA 4.0 |
+| seed-coc-tinto-verano-v1.webp | https://commons.wikimedia.org/wiki/File:Tinto_de_Verano_2.jpg | Xemenendura | CC BY-SA 4.0 |
+| seed-coc-caipiroska-v1.webp | https://commons.wikimedia.org/wiki/File:Ca%C3%AFpiroska_01.jpg | Arnaud 25 | CC BY-SA 4.0 |
+| seed-coc-amaretto-sour-v1.webp | https://commons.wikimedia.org/wiki/File:VTR_amaretto_sour.jpg | Edsel Little | CC BY-SA 2.0 |
+| seed-coc-whisky-sour-v1.webp | https://commons.wikimedia.org/wiki/File:Whiskey_Sour.jpg | Jgilgamesh | CC BY-SA 3.0 |
+| seed-coc-orgasmo-v1.webp | https://commons.wikimedia.org/wiki/File:Orgasm_(cocktail).jpg | Stuart Webster | CC BY 2.0 |
+| seed-coc-laguna-azul-v1.webp | https://commons.wikimedia.org/wiki/File:Blue_Lagoon_at_the_Mandarin_Oriental,_Washington_DC.jpg | John Phelan | CC BY-SA 3.0 |
+| seed-coc-sex-on-the-beach-v1.webp | https://commons.wikimedia.org/wiki/File:Sex_On_The_Beach.jpg | Stuart Webster | CC BY 2.0 |
+| seed-coc-pezon-resbaladizo-v1.webp | https://commons.wikimedia.org/wiki/File:Slippery_Nipple.jpg | Squelle | Dominio público |
+| seed-coc-bloody-mary-v1.webp | https://commons.wikimedia.org/wiki/File:Bloody_Mary_Coctail_with_celery_stalk_-_Evan_Swigart.jpg | Evan Swigart | CC BY 2.0 |
+| seed-coc-cubanito-v1.webp | https://commons.wikimedia.org/wiki/File:Bloody_Mary_01.JPG | Arnaud 25 | CC BY-SA 4.0 |
+| seed-coc-mary-pickford-v1.webp | https://commons.wikimedia.org/wiki/File:Jack_rose.jpg | Andygoodell | CC0 |
+| seed-coc-martini-v3.webp | https://commons.wikimedia.org/wiki/File:Dry_Martini-2.jpg | Hayford Peirce (subida original) | Dominio público |
+| seed-coc-clover-club-v3.webp | https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0120.jpg | Ralf Roletschek | CC BY-SA 3.0 |
+| seed-coc-gin-tonic-rosado-v3.webp | https://commons.wikimedia.org/wiki/File:Pink_Gin_G%26T_at_restaurant_Meripaviljonki.jpg | JIP | CC BY-SA 4.0 |
+| seed-coc-margarita-v3.webp | https://commons.wikimedia.org/wiki/File:Chilis_Presidente_Margarita.jpg | AlexHammeke | CC0 |
+
+Las 4 últimas (v3) reemplazan a las fotos anteriores de esos cócteles, a las que les faltaban trozos.
+
+## Botellas (lote 10)
+
+Fotos de Wikimedia Commons y de Open Food Facts, recortadas y sin fondo. Las de Open Food Facts son de sus colaboradores, con licencia CC BY-SA 3.0.
+
+| Archivo (public/semillas/) | Botella | Foto original | Autor | Licencia |
+|---|---|---|---|---|
+| seed-jameson-v1.webp | Jameson | https://commons.wikimedia.org/wiki/File:Jameson_Irish_Whiskey.JPG | Datenralfi | CC BY-SA 3.0 de |
+| seed-jameson-black-barrel-v1.webp | Jameson Black Barrel | https://commons.wikimedia.org/wiki/File:Jameson_Signature_Reserve_%26_Jameson_Black_Barrel_Select_Reserve.jpg | Iceman7840 | CC BY-SA 3.0 |
+| seed-ballantines-v1.webp | Ballantine's | https://commons.wikimedia.org/wiki/File:2017_Ballantine%27s_Finest.jpg | Jacek Halicki | CC BY-SA 4.0 |
+| seed-chivas-12-45l-v1.webp | Chivas Regal 12 años 4,5 L (balancín) | https://world.openfoodfacts.org/product/0080432400432 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-jack-daniels-v1.webp | Jack Daniel's | https://commons.wikimedia.org/wiki/File:Jack_Daniel%27s_Old_No._7_1,14l.jpg | Imalipusram | CC BY-SA 3.0 |
+| seed-glenlivet-15-v1.webp | The Glenlivet 15 años | https://world.openfoodfacts.org/product/5000299295021 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-jw-red-v1.webp | Johnnie Walker Red Label | https://commons.wikimedia.org/wiki/File:Johnnie_Walker_Red_Label_Blended_Scotch_Whisky_01.jpg | Indrajit Das | CC BY-SA 4.0 |
+| seed-jw-black-v1.webp | Johnnie Walker Black Label (y la de litro) | https://commons.wikimedia.org/wiki/File:Johnnie_Walker_Black_Label.jpg | Iceman7840 | CC BY-SA 3.0 |
+| seed-jw-gold-v1.webp | Johnnie Walker Gold Label Reserve | https://commons.wikimedia.org/wiki/File:Johnnie_Walker_Gold_Label_Reserve.jpg | Iceman7840 | CC BY-SA 3.0 |
+| seed-jw-double-black-v1.webp | Johnnie Walker Double Black | https://commons.wikimedia.org/wiki/File:JW_Double_Black.jpg | Iceman7840 | CC BY-SA 3.0 |
+| seed-jw-18-v1.webp | Johnnie Walker 18 años | https://commons.wikimedia.org/wiki/File:Johnnie_Walker_Gold_Label_18-Year.jpg | SkankinHank | CC BY-SA 4.0 |
+| seed-old-parr-v1.webp | Grand Old Parr 12 años | https://commons.wikimedia.org/wiki/File:Botella_de_Whisky_escoc%C3%A9s_Old_Parr_de_entre_1959_y_1964.jpg | Roberto Fiadone | CC BY 4.0 |
+| seed-bacardi-v1.webp | Bacardí | https://commons.wikimedia.org/wiki/File:Bacardi_(on_white).jpg | Miika Silfverberg | CC BY-SA 2.0 |
+| seed-belvedere-v1.webp | Belvedere | https://world.openfoodfacts.org/product/5901041003003 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-olmeca-altos-v1.webp | Olmeca Altos | https://world.openfoodfacts.org/product/0080432106037 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-jose-cuervo-v1.webp | José Cuervo | https://world.openfoodfacts.org/product/7501035042131 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-herradura-v1.webp | Herradura | https://world.openfoodfacts.org/product/7501145233382 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-tequila-rose-v1.webp | Tequila Rose | https://world.openfoodfacts.org/product/0085592121043 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-don-julio-v1.webp | Don Julio | https://commons.wikimedia.org/wiki/File:Don_Julio_Blanco_Tequila_01.tif | Indrajit Das | CC BY-SA 4.0 |
+| seed-patron-reposado-v1.webp | Patrón Reposado | https://world.openfoodfacts.org/product/0721733000159 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-1800-v1.webp | 1800 | https://world.openfoodfacts.org/product/0811538010139 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-jagermeister-v1.webp | Jägermeister | https://commons.wikimedia.org/wiki/File:Jagermeister_1l_bottle.jpg | MatthewGhera | CC BY 3.0 |
+| seed-hennessy-v1.webp | Hennessy | https://world.openfoodfacts.org/product/3245990250203 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-ruavieja-v1.webp | Ruavieja | https://world.openfoodfacts.org/product/8412006106037 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-moet-v1.webp | Moët & Chandon | https://world.openfoodfacts.org/product/3185370001233 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-freixenet-v1.webp | Freixenet | https://world.openfoodfacts.org/product/8410036800468 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+
+Lo mejor es reemplazarlas por fotos de las botellas reales del local. Se cambian desde el panel, en la ficha de cada producto.

@@ -1,0 +1,669 @@
+"use client";
+
+import { createPortal } from "react-dom";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Bottle, PublicData, Section, SectionKind } from "@/lib/types";
+import { bottleScale, daysLeft, formatMl, isCocktail, shortDate, slug } from "@/lib/format";
+import { discountPercent, formatMoney, oldPriceList, priceList, shotList } from "@/lib/money";
+import { lineKey } from "@/lib/order";
+import { Stepper, useCart } from "./Cart";
+import { BottlePicture } from "./BottlePicture";
+import { PlateBuilder } from "./PlateBuilder";
+import { FoodBuilder } from "./FoodBuilder";
+import { MakerMini, PlateMini } from "./PlateMini";
+
+/** Secciones que se arman a gusto del cliente: van en su propia fila, arriba. */
+const BUILD_KINDS: SectionKind[] = ["build", "pizza", "burger"];
+
+function Ornament({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="bar-orn">
+      <span className="bar-orn-diamond" aria-hidden="true" />
+      <span className="bar-orn-row">
+        <span className="bar-orn-line" aria-hidden="true" />
+        <span className="bar-orn-text">{children}</span>
+        <span className="bar-orn-line" aria-hidden="true" />
+      </span>
+      <span className="bar-orn-diamond" aria-hidden="true" />
+    </span>
+  );
+}
+
+function Row({
+  bottles,
+  onPick,
+}: {
+  bottles: Bottle[];
+  onPick: (bottle: Bottle) => void;
+}) {
+  const scroller = useRef<HTMLUListElement>(null);
+  const dragged = useRef(false);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  const [dragging, setDragging] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    setEdge({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    measure();
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure, bottles]);
+
+  function go(dir: -1 | 1) {
+    const el = scroller.current;
+    if (!el) return;
+    el.scrollBy({
+      left: dir * Math.max(240, el.clientWidth * 0.78),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
+
+  // Arrastrar con el mouse (en el teléfono ya se desliza con el dedo)
+  function onPointerDown(event: React.PointerEvent<HTMLUListElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const el = scroller.current;
+    if (!el) return;
+    const startX = event.clientX;
+    const startLeft = el.scrollLeft;
+    dragged.current = false;
+
+    const move = (e: PointerEvent) => {
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6 && !dragged.current) {
+        dragged.current = true;
+        setDragging(true);
+      }
+      if (dragged.current) el.scrollLeft = startLeft - dx;
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setDragging(false);
+      // El "click" llega justo después; lo ignoramos si fue un arrastre.
+      setTimeout(() => {
+        dragged.current = false;
+      }, 0);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
+
+  return (
+    <div className="bar-stage-wrap">
+      <div className="bar-counter" aria-hidden="true" />
+
+      <button
+        type="button"
+        className="bar-arrow bar-arrow-left"
+        onClick={() => go(-1)}
+        disabled={!edge.left}
+        aria-label="Ver botellas anteriores"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5 8 12l7 7" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="bar-arrow bar-arrow-right"
+        onClick={() => go(1)}
+        disabled={!edge.right}
+        aria-label="Ver más botellas"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7" />
+        </svg>
+      </button>
+
+      <ul
+        ref={scroller}
+        className={`bar-row${dragging ? " is-dragging" : ""}`}
+        onScroll={measure}
+        onPointerDown={onPointerDown}
+        onClickCapture={(e) => {
+          if (dragged.current) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
+      >
+        {bottles.map((bottle) => {
+          const prices = priceList(bottle);
+          return (
+          <li key={bottle.id} className="bar-item">
+            <button
+              type="button"
+              className={`bar-bottle${bottle.available ? "" : " is-out"}`}
+              onClick={() => onPick(bottle)}
+              aria-label={`${bottle.name}${isCocktail(bottle) ? "" : ", " + (bottle.format ? bottle.format + ", " : "") + formatMl(bottle.volumeMl)}. Ver precio`}
+              style={{ ["--k" as string]: bottleScale(bottle.volumeMl) }}
+            >
+              <span className="bar-shot">
+                <BottlePicture bottle={bottle} />
+              </span>
+              <span className="bar-mirror" aria-hidden="true">
+                <BottlePicture bottle={bottle} />
+              </span>
+              <span className="bar-label">
+                <span className="bar-name">{bottle.name}</span>
+                {prices.length > 0 ? (
+                  <Ornament>
+                    <span className="bar-orn-price">{formatMoney(prices[0].cents, prices[0].currency)}</span>
+                  </Ornament>
+                ) : null}
+                <span className="bar-meta">
+                  {isCocktail(bottle) ? (
+                    bottle.glass || "Cóctel"
+                  ) : (
+                    <>
+                      {bottle.format ? <span className="bar-format">{bottle.format} · </span> : null}
+                      {formatMl(bottle.volumeMl)}
+                    </>
+                  )}
+                  {prices.length > 1 ? ` · ${prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}` : ""}
+                </span>
+                {!bottle.available ? <span className="bar-out">Agotado</span> : null}
+              </span>
+            </button>
+          </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function PlateArt() {
+  return (
+    <svg className="plate-art" viewBox="0 0 120 90" aria-hidden="true">
+      <ellipse cx="60" cy="52" rx="50" ry="24" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      <ellipse cx="60" cy="52" rx="33" ry="14" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
+      <path d="M24 22v20M30 22v20M36 22v20M30 42v26" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+      <path d="M92 22c-6 4-8 12-6 22h6V22Zm0 22v24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+    </svg>
+  );
+}
+
+export function Detail({
+  bottle,
+  kind = "bottle",
+  today = "",
+  index,
+  total,
+  onClose,
+  onStep,
+}: {
+  bottle: Bottle;
+  kind?: SectionKind;
+  today?: string;
+  index: number;
+  total: number;
+  onClose: () => void;
+  onStep: (dir: -1 | 1) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const bottlePrices = priceList(bottle);
+  const isDish = kind === "dish";
+  const isOffer = kind === "offer";
+  const photoCard = isDish || isOffer || (kind === "cocktail" && !!bottle.image);
+  const oldPrices = isOffer ? oldPriceList(bottle) : [];
+  const pct = isOffer ? discountPercent(bottle) : 0;
+  const left = isOffer && bottle.until && today ? daysLeft(bottle.until, today) : null;
+  const shotPrices = isCocktail(bottle) ? [] : shotList(bottle);
+  const hasShots = shotPrices.length > 0 && bottlePrices.length > 0;
+  const cart = useCart();
+  const [qty, setQty] = useState(1);
+  const [note, setNote] = useState("");
+  const [asShot, setAsShot] = useState(false);
+  const shotMode = asShot && hasShots;
+  const prices = shotMode ? shotPrices : bottlePrices;
+  const cartKey = lineKey(bottle.id, shotMode);
+  const inCart = cart.qtyOf(cartKey);
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    document.documentElement.classList.add("bar-locked");
+    box.current?.querySelector<HTMLElement>("[data-close]")?.focus();
+    return () => {
+      document.documentElement.classList.remove("bar-locked");
+      previous?.focus?.();
+    };
+  }, []);
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      onClose();
+    } else if (event.key === "ArrowLeft" && !(event.target instanceof HTMLInputElement)) {
+      onStep(-1);
+    } else if (event.key === "ArrowRight" && !(event.target instanceof HTMLInputElement)) {
+      onStep(1);
+    } else if (event.key === "Tab") {
+      const items = box.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input");
+      if (!items || items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  return createPortal(
+    <div
+      className="bar-overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={onKeyDown}
+    >
+      <div
+        ref={box}
+        className={`bar-card${photoCard ? " is-photo" : ""}${isOffer ? " is-offer" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${bottle.name}: precio`}
+      >
+        <button type="button" className="bar-close" data-close onClick={onClose} aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+
+        <div className="bar-card-scroll">
+        {photoCard ? (
+          bottle.image || isDish ? (
+            <div className="bar-card-photo">
+              {bottle.image ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={`/api/imagenes/${bottle.image}`} alt={bottle.name} draggable={false} />
+              ) : (
+                <PlateArt />
+              )}
+              {isOffer ? <span className="oferta-badge">Oferta{pct > 0 ? ` −${pct}%` : ""}</span> : null}
+            </div>
+          ) : null
+        ) : (
+          <div className="bar-card-art" style={{ ["--k" as string]: Math.min(1.1, bottleScale(bottle.volumeMl)) }}>
+            <BottlePicture bottle={bottle} />
+          </div>
+        )}
+
+        <div className="bar-card-info">
+          <p className="bar-card-kicker">
+            {bottle.category}
+            {total > 1 ? ` · ${index + 1} de ${total}` : ""}
+          </p>
+          <h2 className="bar-card-name">{bottle.name}</h2>
+          <p className="bar-card-size">
+            {isOffer
+              ? bottle.until
+                ? left === 0
+                  ? "¡Último día!"
+                  : `Válida hasta el ${shortDate(bottle.until)}`
+                : "Oferta especial"
+              : isDish
+                ? bottle.format || "Plato"
+                : isCocktail(bottle)
+                  ? bottle.glass
+                    ? `Se sirve en: ${bottle.glass}`
+                    : "Cóctel"
+                  : `${bottle.format ? `${bottle.format} · ` : ""}${formatMl(bottle.volumeMl)}`}
+          </p>
+          {bottle.description ? <p className="bar-card-desc">{bottle.description}</p> : null}
+          {isCocktail(bottle) && !isOffer && bottle.ingredients ? (
+            <ul className="bar-ingredients" aria-label="Ingredientes">
+              {bottle.ingredients.split("\n").map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="bar-price-wrap">
+            <span className="bar-orn-line" />
+            <span className="bar-orn-diamond" />
+            <span className="bar-orn-line" />
+          </div>
+          {hasShots ? (
+            <div className="bar-mode" role="group" aria-label="Cómo quieres pedirlo">
+              {[
+                { shot: false, label: isCocktail(bottle) ? "Entero" : "Botella", p: bottlePrices[0] },
+                { shot: true, label: "Trago", p: shotPrices[0] },
+              ].map((o) => (
+                <button
+                  key={String(o.shot)}
+                  type="button"
+                  className="bar-mode-opt"
+                  aria-pressed={shotMode === o.shot}
+                  onClick={() => {
+                    setAsShot(o.shot);
+                    setNote("");
+                  }}
+                >
+                  <span>{o.label}</span>
+                  <small>{formatMoney(o.p.cents, o.p.currency)}</small>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {/* Precio y compra: en el móvil quedan fijos abajo de la ficha, siempre a la vista */}
+          <div className="bar-cta">
+          {prices.length > 0 ? (
+            <>
+              <p className={`bar-price${bottle.available ? "" : " is-out"}`}>
+                <span className="bar-price-num">{formatMoney(prices[0].cents, prices[0].currency).replace(/ [A-Z]{3}$/, "")}</span>
+                <span className="bar-price-unit">{prices[0].currency}</span>
+              </p>
+              {oldPrices.length > 0 ? (
+                <p className="bar-price-old">
+                  Antes: <s>{oldPrices.map((p) => formatMoney(p.cents, p.currency)).join("  ·  ")}</s>
+                </p>
+              ) : null}
+              {prices.length > 1 ? (
+                <p className="bar-price-alt">
+                  {prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join("  ·  ")}
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          {!bottle.available ? <p className="bar-card-out">No disponible por ahora</p> : null}
+
+          {cart.enabled && bottle.available && prices.length > 0 ? (
+            <div className="bar-buy">
+              <Stepper value={qty} onChange={(n) => { setQty(Math.max(1, Math.min(99, n))); setNote(""); }} label="Cantidad" />
+              <button
+                type="button"
+                className="bar-add"
+                onClick={() => {
+                  const added = cart.add(cartKey, qty);
+                  setNote(
+                    added === 0
+                      ? "Ya tienes el máximo (99) de este producto."
+                      : added < qty
+                        ? `Se agregaron ${added} (máximo 99 por producto).`
+                        : "Agregado al carrito",
+                  );
+                }}
+              >
+                {shotMode ? "Agregar trago al carrito" : "Agregar al carrito"}
+              </button>
+            </div>
+          ) : null}
+          {note || inCart > 0 ? (
+            <p className="bar-buy-note" role="status">
+              {note || `Tienes ${inCart} en el carrito`}{" "}
+              <button
+                type="button"
+                className="bar-buy-link"
+                onClick={() => {
+                  onClose();
+                  cart.open();
+                }}
+              >
+                Ver carrito
+              </button>
+            </p>
+          ) : null}
+          </div>
+
+          {total > 1 ? (
+            <div className="bar-card-nav">
+              <button type="button" onClick={() => onStep(-1)} aria-label="Anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 5 8 12l7 7" />
+                </svg>
+              </button>
+              <button type="button" onClick={() => onStep(1)} aria-label="Siguiente">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 5 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+        </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function DishGrid({ dishes, onPick }: { dishes: Bottle[]; onPick: (b: Bottle) => void }) {
+  return (
+    <ul className="dish-grid">
+      {dishes.map((d) => {
+        const prices = priceList(d);
+        return (
+          <li key={d.id}>
+            <button type="button" className={`dish-card${d.available ? "" : " is-out"}`} onClick={() => onPick(d)} aria-label={`${d.name}. Ver precio`}>
+              <span className="dish-photo">
+                {d.image ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={`/api/imagenes/${d.image}`} alt="" loading="lazy" draggable={false} />
+                ) : (
+                  <PlateArt />
+                )}
+                {!d.available ? <span className="dish-out">Agotado</span> : null}
+              </span>
+              <span className="dish-body">
+                <span className="dish-name">{d.name}</span>
+                {d.format || d.glass ? <span className="dish-portion">{d.format || d.glass}</span> : null}
+                {d.description ? <span className="dish-desc">{d.description}</span> : null}
+                {prices.length > 0 ? (
+                  <span className="dish-price">
+                    {formatMoney(prices[0].cents, prices[0].currency)}
+                    {prices.length > 1 ? <small>{prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}</small> : null}
+                  </span>
+                ) : null}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function Menu({
+  settings,
+  sections,
+  bottles,
+  query = "",
+}: Pick<PublicData, "settings" | "sections" | "bottles"> & { query?: string }) {
+  // Las ofertas van en su propia franja destacada; aquí solo se muestran las demás secciones que tienen algo
+  const kindOf = (b: Bottle): SectionKind => sections.find((x) => x.name === b.category)?.kind ?? "bottle";
+  const offerNames = new Set(sections.filter((x) => x.kind === "offer").map((x) => x.name));
+  const regular = bottles.filter((b) => !offerNames.has(b.category));
+  const shown: Section[] = sections.filter((x) => x.kind !== "offer" && regular.some((b) => b.category === x.name));
+  const [cat, setCat] = useState(shown[0]?.name ?? "");
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const builders = shown.filter((x) => BUILD_KINDS.includes(x.kind));
+  const others = shown.filter((x) => !BUILD_KINDS.includes(x.kind));
+
+  const active = shown.some((x) => x.name === cat) ? cat : (shown[0]?.name ?? "");
+  const activeSection = shown.find((x) => x.name === active);
+  const q = query.trim().toLowerCase();
+  const searching = q.length > 0;
+  const list = searching
+    ? regular.filter((b) => !["build", "pizza", "burger"].includes(kindOf(b))).filter((b) =>
+        [b.name, b.description, b.category, b.ingredients, b.glass, b.format].some((t) => t.toLowerCase().includes(q)),
+      )
+    : regular.filter((b) => b.category === active);
+  const pickedIndex = list.findIndex((b) => b.id === pickedId);
+  const picked = pickedIndex >= 0 ? list[pickedIndex] : null;
+  const cocktails = !!activeSection && activeSection.kind !== "bottle";
+  // Solo los platos de la picadera van en tarjetas; los cócteles (con o sin foto) van en la repisa junto a las botellas.
+  const asPhoto = (b: Bottle) => kindOf(b) === "dish";
+  const dishes = list.filter(asPhoto);
+  const shelf = list.filter((b) => !asPhoto(b));
+
+  // Enlaces directos: /#rones abre esa sección
+  useEffect(() => {
+    const fromHash = () => {
+      const h = decodeURIComponent(window.location.hash.slice(1));
+      const found = shown.find((x) => slug(x.name) === h);
+      if (found) {
+        setCat(found.name);
+        setPickedId(null);
+      }
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections]);
+
+  function open(name: string) {
+    setCat(name);
+    setPickedId(null);
+    setListOpen(false);
+    history.replaceState(null, "", `#${slug(name)}`);
+  }
+
+  function step(dir: -1 | 1) {
+    if (list.length === 0) return;
+    const next = (pickedIndex + dir + list.length) % list.length;
+    setPickedId(list[next].id);
+  }
+
+  return (
+    <section className="bar-page" id="carta" aria-labelledby="carta-titulo">
+      <div className="bar-frame">
+        <div className="bar-frame-mark" aria-hidden="true" />
+        <div className="bar-head">
+          <div className="bar-plaque">
+            <h2 id="carta-titulo">
+              {searching ? "Resultados" : active ? (cocktails ? active : `Selección de ${active}`) : "Carta de bebidas"}
+            </h2>
+          </div>
+          <span className="bar-head-diamond" aria-hidden="true" />
+          {settings.subtitle || ["dish", "build", "pizza", "burger"].includes(activeSection?.kind ?? "") ? (
+            <p className="bar-sub">
+              <span className="bar-sub-line" aria-hidden="true" />
+              <span>
+                {searching
+                  ? settings.subtitle
+                  : activeSection?.kind === "dish"
+                    ? "Para compartir"
+                    : activeSection?.kind === "build"
+                      ? "Arma tu picada a tu gusto"
+                      : activeSection?.kind === "pizza"
+                        ? "Elige el tamaño y ponle lo que quieras"
+                        : activeSection?.kind === "burger"
+                          ? "Capa por capa, a tu gusto"
+                          : settings.subtitle}
+              </span>
+              <span className="bar-sub-line" aria-hidden="true" />
+            </p>
+          ) : null}
+
+          {builders.length > 0 && shown.length > 1 && !searching ? (
+            <nav className="bar-build-row" aria-label="Arma tu pedido">
+              {builders.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  aria-pressed={x.name === active}
+                  className={`bar-build-card${x.name === active ? " is-active" : ""}`}
+                  onClick={() => open(x.name)}
+                >
+                  <span className="bar-build-art">
+                    {x.kind === "build" ? <PlateMini /> : <MakerMini kind={x.kind === "pizza" ? "pizza" : "burger"} />}
+                  </span>
+                  <span className="bar-build-name">{x.name}</span>
+                </button>
+              ))}
+            </nav>
+          ) : null}
+
+          {others.length > 1 && !searching ? (
+            <div className={`bar-sections${listOpen ? " is-open" : ""}`}>
+              <button
+                type="button"
+                className="bar-sections-toggle"
+                aria-expanded={listOpen}
+                aria-controls="bar-sections-list"
+                onClick={() => setListOpen((v) => !v)}
+              >
+                <span className="bar-sections-label">Bebidas y más</span>
+                <span className="bar-sections-current">
+                  {others.some((x) => x.name === active) ? active : `${others.length} secciones`}
+                </span>
+                <svg className="bar-sections-chev" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+              <div id="bar-sections-list" className="bar-tabs" role="tablist" aria-label="Secciones de la carta" hidden={!listOpen}>
+                {others.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={x.name === active}
+                    className={x.name === active ? "is-active" : ""}
+                    onClick={() => open(x.name)}
+                  >
+                    {x.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : others.length === 1 && builders.length > 0 && !searching ? (
+            <div className="bar-tabs">
+              <button type="button" className={others[0].name === active ? "is-active" : ""} onClick={() => open(others[0].name)}>
+                {others[0].name}
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        {list.length === 0 ? (
+          <div className="bar-empty">
+            <p>{searching ? `No encontramos «${query.trim()}». Prueba con otra palabra.` : "La carta se está preparando. ¡Vuelve pronto!"}</p>
+          </div>
+        ) : (
+          activeSection?.kind === "build" && !searching ? (
+            <div key={`b-${active}`} className="bar-row-in">
+              <PlateBuilder items={list} />
+            </div>
+          ) : (activeSection?.kind === "pizza" || activeSection?.kind === "burger") && !searching ? (
+            <div key={`m-${active}`} className="bar-row-in">
+              <FoodBuilder items={list} kind={activeSection.kind} />
+            </div>
+          ) : (
+          <div key={searching ? `q-${q}` : active} className="bar-row-in">
+            {shelf.length > 0 ? <Row bottles={shelf} onPick={(b) => setPickedId(b.id)} /> : null}
+            {dishes.length > 0 ? <DishGrid dishes={dishes} onPick={(b) => setPickedId(b.id)} /> : null}
+          </div>
+          )
+        )}
+      </div>
+
+      {picked ? (
+        <Detail
+          bottle={picked}
+          kind={kindOf(picked)}
+          index={pickedIndex}
+          total={list.length}
+          onClose={() => setPickedId(null)}
+          onStep={step}
+        />
+      ) : null}
+    </section>
+  );
+}

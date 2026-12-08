@@ -1,0 +1,36 @@
+CARTA DE BEBIDAS - VERSION 1.4.1 (paquete completo)
+====================================================
+
+QUE TRAE ESTA VERSION
+- Los cocteles con foto salen recortados en la misma repisa que las botellas
+  (ya no hay una seccion aparte).
+- Quien ya tenia la app instalada recibe las fotos nuevas solo, sin perder datos.
+
+PARA CREAR EL .EXE (en una PC con Windows 10/11 de 64 bits)
+1. Descomprime este zip en una carpeta, por ejemplo C:\carta-bebidas
+   (evita rutas con tildes o muy largas).
+2. Si no tienes Node.js, ejecuta primero COMPROBAR-NODE.bat y sigue sus
+   instrucciones. Necesitas internet y unos 1.5 GB libres.
+3. Elige UNA opcion con doble clic:
+
+   A) CREAR-PORTABLE-EN-PARTES.bat
+      Crea la version portable y la divide en partes de 20 MB:
+         escritorio\instalador\partes\Portable-00.parte, Portable-01.parte, ...
+         + UNIR-PORTABLE.bat + SHA256.txt
+      Para recuperar el .exe: deja todos esos archivos en una carpeta y
+      ejecuta UNIR-PORTABLE.bat. Se creara:
+         Carta-de-bebidas-PORTABLE-1.4.1.exe
+
+   B) CREAR-INSTALADOR-EXE.bat
+      Crea el instalador normal (un solo .exe) en:
+         escritorio\instalador\
+
+4. La primera vez tarda entre 5 y 15 minutos (descarga ~200 MB de herramientas).
+
+NOTAS
+- Windows puede mostrar la pantalla azul "SmartScreen" porque el programa no
+  esta firmado: pulsa "Mas informacion" y luego "Ejecutar de todas formas".
+- Para probar sin crear el .exe: INICIAR.bat (abre la carta en el navegador).
+- Los datos de la carta se guardan en la carpeta de datos del usuario de cada PC
+  (no viajan dentro del .exe). Haz copia de esa carpeta si cambias de equipo.
+- Mas detalles en LEEME.md.
