@@ -255,6 +255,13 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - Las botellas nuevas entran **sin precio**: se ven en la carta sin el botón de pedir hasta que el dueño les ponga precio en el panel. Si ya existía una con el mismo nombre, no se duplica (solo recibe la foto si no tenía).
 - En el móvil, el botón de secciones ya no parte «Bebidas y más» en dos renglones cuando la sección tiene un nombre largo.
 
+## Fotos de refrescos y aguas (lote 19)
+- **Lote 19:** los refrescos y las aguas que se venden ya tienen su foto sin fondo: refresco de cola (Coca-Cola), refresco de limón (Santa Lemon & Lime), Tigon, el agua grande y el agua chica (Ciego Montero) y el agua con gas (Cristal).
+- El «Energizante» pasa a llamarse **«Tigon»**, que es el que se vende. Conserva su precio.
+- **«Agua chica»** (500 ml) es nueva y va al lado del agua grande. Entra **sin precio**: se ve sin el botón de pedir hasta que el dueño le ponga precio en el panel.
+- La foto del agua con gas dice 300 ml, pero en la carta sigue de 500 ml; si el pomo es el de 300 ml, se cambia en el panel.
+- Si el dueño ya les había puesto una foto a mano, esa se queda.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

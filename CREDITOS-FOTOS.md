@@ -223,3 +223,16 @@ Fotos de producto que el dueño del bar dejó en la carpeta de fotos, recortadas
 | seed-vino-nocturna-v1.webp | Vino Nocturna |
 | seed-red-bull-v1.webp | Red Bull |
 | seed-fanta-naranja-v1.webp | Fanta Naranja |
+
+## Refrescos y aguas (lote 19)
+
+Fotos de producto que mandó el dueño del bar, recortadas sin fondo. No tienen licencia libre. En la lata de limón se quitaron las hojas y las limas de alrededor; en las aguas, la sombra bajo la base.
+
+| Archivo (public/semillas/) | Producto |
+|---|---|
+| seed-refresco-cola-v1.webp | Refresco de cola (Coca-Cola, lata) |
+| seed-refresco-limon-v1.webp | Refresco de limón (Santa Lemon & Lime, lata) |
+| seed-tigon-v1.webp | Tigon (lata) |
+| seed-agua-15l-v1.webp | Agua (Ciego Montero, 1,5 L) |
+| seed-agua-500-v1.webp | Agua chica (Ciego Montero, 500 ml) |
+| seed-agua-con-gas-v1.webp | Agua con gas (Cristal) |

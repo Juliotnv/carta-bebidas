@@ -926,6 +926,62 @@ function addBatch18(store: Store): void {
   store.batches = [...(store.batches ?? []), "18"];
 }
 
+/**
+ * Lote 19: fotos de los refrescos y las aguas que se venden (las mandó el dueño), sin fondo.
+ * - El «Energizante» pasa a llamarse «Tigon», que es la marca que se vende.
+ * - Se agrega «Agua chica» (500 ml) al lado del agua grande, sin precio.
+ * - Como en los otros lotes, la foto solo se pone a los que no tienen foto.
+ */
+const SMALL_WATER = "Agua chica";
+const BATCH_19_PHOTOS: BottlePhoto[] = [
+  { file: "seed-refresco-limon-v1.webp", ml: 355, names: ["Refresco de limón"] },
+  { file: "seed-refresco-cola-v1.webp", ml: 355, names: ["Refresco de cola"] },
+  { file: "seed-tigon-v1.webp", ml: 250, names: ["Tigon"] },
+  { file: "seed-agua-15l-v1.webp", ml: 1500, names: ["Agua"] },
+  { file: "seed-agua-500-v1.webp", ml: 500, names: [SMALL_WATER] },
+  { file: "seed-agua-con-gas-v1.webp", ml: 500, names: ["Agua con gas"] },
+];
+
+function addBatch19(store: Store): void {
+  const norm = (t: string) =>
+    t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const drinks =
+    store.sections.find((x) => norm(x.name) === norm(DRINKS_NEW)) ??
+    store.sections.find((x) => norm(x.name) === norm(DRINKS_OLD));
+  if (drinks) {
+    const section = drinks.name;
+    for (const b of store.bottles) {
+      if (b.category === section && norm(b.name) === "energizante") {
+        b.name = "Tigon";
+        if (!b.description) b.description = "Bebida energética.";
+      }
+    }
+    if (!store.bottles.some((b) => b.category === section && norm(b.name) === norm(SMALL_WATER))) {
+      const big = store.bottles.findIndex((b) => b.category === section && norm(b.name) === "agua");
+      let last = -1;
+      store.bottles.forEach((b, i) => {
+        if (b.category === section) last = i;
+      });
+      const at = big >= 0 ? big + 1 : last >= 0 ? last + 1 : store.bottles.length;
+      store.bottles.splice(at, 0, {
+        id: randomUUID(),
+        name: SMALL_WATER,
+        category: section,
+        volumeMl: 500,
+        format: "",
+        prices: {},
+        image: null,
+        description: "Agua natural.",
+        ingredients: "",
+        glass: "",
+        available: true,
+        demo: false,
+      });
+    }
+  }
+  addBottlePhotos(store, BATCH_19_PHOTOS, "19");
+}
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -973,7 +1029,7 @@ function sortByWhiskyType(store: Store, section: string): void {
 
 type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
 
-/** Pone fotos de botella de fábrica (lotes 10 a 17): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
+/** Pone fotos de botella de fábrica (lotes 10 a 17 y 19): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
 function addBottlePhotos(store: Store, photos: BottlePhoto[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -1169,6 +1225,7 @@ function seed(): Store {
   addBottlePhotos(fresh, BATCH_16_PHOTOS, "16");
   addBottlePhotos(fresh, BATCH_17_PHOTOS, "17");
   addBatch18(fresh);
+  addBatch19(fresh);
   return fresh;
 }
 
@@ -1347,6 +1404,11 @@ export function readStore(): Store {
   // Lote 18: botellas nuevas con foto, «Brandy y coñac» y los refrescos con energizantes, una sola vez
   if (!store.batches?.includes("18")) {
     addBatch18(store);
+    writeStore(store);
+  }
+  // Lote 19: fotos de refrescos y aguas, el energizante pasa a «Tigon» y el agua chica, una sola vez
+  if (!store.batches?.includes("19")) {
+    addBatch19(store);
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había
