@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "./I18n";
 
 type Theme = "dark" | "light";
 const KEY = "carta_tema";
 
 /** Botón para cambiar entre el modo oscuro (por defecto) y el claro. Recuerda la elección. */
 export function ThemeToggle() {
+  const t = useT();
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
@@ -30,8 +32,8 @@ export function ThemeToggle() {
       type="button"
       className="theme-btn"
       onClick={toggle}
-      aria-label={theme === "light" ? "Cambiar al modo oscuro" : "Cambiar al modo claro"}
-      title={theme === "light" ? "Modo oscuro" : "Modo claro"}
+      aria-label={theme === "light" ? t.themeToDark : t.themeToLight}
+      title={theme === "light" ? t.themeDark : t.themeLight}
     >
       <svg className="i-moon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />

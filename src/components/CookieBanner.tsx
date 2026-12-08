@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ownerText } from "@/lib/i18n";
+import { useI18n, useT } from "./I18n";
 
 const KEY = "carta_cookies";
 const EVENT = "carta-cookies-abrir";
@@ -21,14 +23,16 @@ function write(v: string) {
 }
 
 export function CookieSettingsButton() {
+  const t = useT();
   return (
     <button type="button" className="site-link" onClick={() => window.dispatchEvent(new Event(EVENT))}>
-      Preferencias de cookies
+      {t.cookiePrefs}
     </button>
   );
 }
 
 export function CookieBanner({ text }: { text: string }) {
+  const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -56,14 +60,14 @@ export function CookieBanner({ text }: { text: string }) {
     setOpen(false);
   };
   return (
-    <div className="cookie-banner" role="region" aria-label="Aviso de cookies">
-      <p>{text}</p>
+    <div className="cookie-banner" role="region" aria-label={t.cookieNotice}>
+      <p>{ownerText(text, lang)}</p>
       <div className="cookie-actions">
         <button type="button" className="cookie-btn" onClick={() => choose("rejected")}>
-          Solo las necesarias
+          {t.cookieNecessary}
         </button>
         <button type="button" className="cookie-btn cookie-btn-main" onClick={() => choose("accepted")}>
-          Aceptar
+          {t.cookieAccept}
         </button>
       </div>
     </div>

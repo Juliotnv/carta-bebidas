@@ -6,11 +6,15 @@ import { commonCurrencies, formatMoney, priceList } from "@/lib/money";
 import { buildOrderText, lineLabel, makeLine, isMakerKey, isPlateKey, makerKindOf, MAX_QTY, totalIn, whatsappLink, type CartLine } from "@/lib/order";
 import { BottlePicture } from "./BottlePicture";
 import { MakerMini, PlateMini } from "./PlateMini";
+import { useI18n, useT } from "./I18n";
 
 const KEY = "carta_carrito";
 const KEY_DATA = "carta_datos_pedido";
+/** El carrito guardado se vacía solo si pasan 12 horas sin tocarlo (la próxima noche se empieza de cero). */
+const CART_TTL = 12 * 60 * 60 * 1000;
 
 type Item = { id: string; qty: number };
+type Saved = { items: Item[]; at: number };
 
 type CartApi = {
   enabled: boolean;
@@ -37,15 +41,40 @@ const CartContext = createContext<CartApi>({
 
 export const useCart = () => useContext(CartContext);
 
-function readItems(): Item[] {
+function cleanItems(list: unknown): Item[] {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((x): x is Item => !!x && typeof x.id === "string" && Number.isInteger(x.qty) && x.qty > 0)
+    .map((x) => ({ id: x.id, qty: Math.min(MAX_QTY, x.qty) }));
+}
+
+/**
+ * Lee el carrito guardado. Se guarda como `{ items, at }`, donde `at` es la última vez que se tocó;
+ * si pasaron más de 12 horas, se descarta. Los carritos de antes (una lista sin fecha) cuentan desde ahora.
+ */
+function readSaved(): Saved {
+  const now = Date.now();
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((x): x is Item => !!x && typeof x.id === "string" && Number.isInteger(x.qty) && x.qty > 0)
-      .map((x) => ({ id: x.id, qty: Math.min(MAX_QTY, x.qty) }));
+    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (Array.isArray(parsed)) return { items: cleanItems(parsed), at: now };
+    if (parsed && typeof parsed === "object") {
+      const { items, at } = parsed as { items?: unknown; at?: unknown };
+      const when = typeof at === "number" && Number.isFinite(at) && at <= now ? at : now;
+      if (now - when > CART_TTL) return { items: [], at: now };
+      return { items: cleanItems(items), at: when };
+    }
   } catch {
-    return [];
+    /* dato roto: se empieza de cero */
+  }
+  return { items: [], at: now };
+}
+
+function writeSaved(saved: Saved) {
+  try {
+    if (saved.items.length === 0) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch {
+    /* sin almacenamiento: el carrito vive solo mientras la página esté abierta */
   }
 }
 
@@ -68,9 +97,17 @@ export function CartProvider({
   const [isOpen, setIsOpen] = useState(false);
   const enabled = orders.enabled;
 
+  // Cuándo se tocó el carrito por última vez y qué se guardó, para no renovar la fecha con solo abrir la página
+  const touched = useRef(0);
+  const savedJson = useRef("");
+
   useEffect(() => {
     const t = setTimeout(() => {
-      setItems(readItems());
+      const saved = readSaved();
+      touched.current = saved.at;
+      savedJson.current = JSON.stringify(saved.items);
+      writeSaved(saved);
+      setItems(saved.items);
       setLoaded(true);
     }, 0);
     return () => clearTimeout(t);
@@ -78,12 +115,34 @@ export function CartProvider({
 
   useEffect(() => {
     if (!loaded) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(items));
-    } catch {
-      /* sin almacenamiento: el carrito vive solo mientras la página esté abierta */
-    }
+    const json = JSON.stringify(items);
+    if (json === savedJson.current) return;
+    savedJson.current = json;
+    touched.current = Date.now();
+    writeSaved({ items, at: touched.current });
   }, [items, loaded]);
+
+  // Con la página abierta (o al volver a ella), el carrito también se vacía al cumplir las 12 horas
+  useEffect(() => {
+    if (!loaded) return;
+    const check = () => {
+      if (Date.now() - touched.current > CART_TTL) setItems((list) => (list.length ? [] : list));
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    check();
+    const every = window.setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      window.clearInterval(every);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [loaded]);
 
   // Solo cuentan los productos que siguen en la carta y están disponibles
   const lines: CartLine[] = useMemo(
@@ -145,14 +204,15 @@ export function CartProvider({
 }
 
 function CartFab({ count, onClick }: { count: number; onClick: () => void }) {
+  const t = useT();
   return (
-    <button type="button" className="cart-fab" onClick={onClick} aria-label={`Abrir el carrito, ${count} ${count === 1 ? "producto" : "productos"}`}>
+    <button type="button" className="cart-fab" onClick={onClick} aria-label={t.openCart(count)}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 4h2.4l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.8a1.5 1.5 0 0 0 1.45-1.1L20 8H6.2" />
         <circle cx="9.5" cy="19" r="1.4" />
         <circle cx="16.5" cy="19" r="1.4" />
       </svg>
-      <span>Carrito</span>
+      <span>{t.cart}</span>
       {count > 0 ? <span className="cart-fab-badge">{count}</span> : null}
     </button>
   );
@@ -167,21 +227,22 @@ function Stepper({
   onChange: (n: number) => void;
   label: string;
 }) {
+  const t = useT();
   return (
     <div className="cart-step" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Quitar una unidad">
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label={t.removeUnit}>
         −
       </button>
       <input
         inputMode="numeric"
-        aria-label="Cantidad"
+        aria-label={t.quantity}
         value={value}
         onChange={(e) => {
           const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
           onChange(Number.isFinite(n) ? Math.max(1, Math.min(MAX_QTY, n)) : 1);
         }}
       />
-      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= MAX_QTY} aria-label="Agregar una unidad">
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= MAX_QTY} aria-label={t.addUnit}>
         +
       </button>
     </div>
@@ -210,6 +271,7 @@ function CartDrawer({
   remove: (id: string) => void;
   clear: () => void;
 }) {
+  const { lang, t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<Step>("cart");
   const common = commonCurrencies(lines);
@@ -277,11 +339,7 @@ function CartDrawer({
     if (missing.name || missing.address) {
       setBad(missing);
       setError(
-        missing.name && missing.address
-          ? "Escribe tu nombre y tu dirección completa para poder llevarte el pedido."
-          : missing.name
-            ? "Escribe tu nombre para que sepan a quién entregarle el pedido."
-            : "Escribe tu dirección completa para poder llevarte el pedido.",
+        missing.name && missing.address ? t.errNameAddress : missing.name ? t.errName : t.errAddress,
       );
       // Vibración del teléfono (si lo permite) y sacudida de los campos
       try {
@@ -307,10 +365,10 @@ function CartDrawer({
 
   return (
     <div className="cart-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={onKeyDown}>
-      <div ref={box} className="cart-panel" role="dialog" aria-modal="true" aria-label="Tu carrito">
+      <div ref={box} className="cart-panel" role="dialog" aria-modal="true" aria-label={t.yourCart}>
         <header className="cart-head">
-          <h2>{step === "cart" ? "Tu carrito" : step === "data" ? "Tus datos" : "Enviar el pedido"}</h2>
-          <button type="button" className="cart-x" data-close onClick={onClose} aria-label="Cerrar el carrito">
+          <h2>{step === "cart" ? t.yourCart : step === "data" ? t.yourData : t.sendOrder}</h2>
+          <button type="button" className="cart-x" data-close onClick={onClose} aria-label={t.closeCart}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m6 6 12 12M18 6 6 18" />
             </svg>
@@ -320,10 +378,10 @@ function CartDrawer({
         <div className="cart-body">
           {lines.length === 0 ? (
             <div className="cart-empty">
-              <p>Tu carrito está vacío.</p>
-              <p className="cart-sub">Toca una botella y elige «Agregar al carrito».</p>
+              <p>{t.cartEmpty}</p>
+              <p className="cart-sub">{t.cartEmptyHint}</p>
               <button type="button" className="cart-btn" onClick={onClose}>
-                Ver la carta
+                {t.seeMenu}
               </button>
             </div>
           ) : step === "cart" ? (
@@ -337,16 +395,16 @@ function CartDrawer({
                         {isPlateKey(l.key) ? <PlateMini /> : isMakerKey(l.key) ? <MakerMini kind={makerKindOf(l.key)} /> : <BottlePicture bottle={l.bottle} kind={kinds[l.bottle.category]} />}
                       </div>
                       <div className="cart-info">
-                        <p className="cart-name">{lineLabel(l.bottle, l.shot)}</p>
+                        <p className="cart-name">{lineLabel(l.bottle, l.shot, lang)}</p>
                         <p className="cart-sub">
                           {currency && unit != null
-                            ? `${formatMoney(unit, currency)} c/u`
+                            ? `${formatMoney(unit, currency)} ${t.each}`
                             : priceList(l).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}
                         </p>
                         <div className="cart-controls">
-                          <Stepper value={l.qty} onChange={(n) => setQty(l.key, n)} label={`Cantidad de ${lineLabel(l.bottle, l.shot)}`} />
+                          <Stepper value={l.qty} onChange={(n) => setQty(l.key, n)} label={t.qtyOf(lineLabel(l.bottle, l.shot, lang))} />
                           <button type="button" className="cart-link" onClick={() => remove(l.key)}>
-                            Quitar
+                            {t.remove}
                           </button>
                         </div>
                       </div>
@@ -357,7 +415,7 @@ function CartDrawer({
               </ul>
 
               {common.length > 1 ? (
-                <div className="cart-cur" role="radiogroup" aria-label="Moneda del total">
+                <div className="cart-cur" role="radiogroup" aria-label={t.totalCurrency}>
                   {common.map((c) => (
                     <button key={c} type="button" role="radio" aria-checked={c === currency} className={c === currency ? "is-on" : ""} onClick={() => setPicked(c)}>
                       {c}
@@ -367,17 +425,17 @@ function CartDrawer({
               ) : null}
               {currency ? (
                 <p className="cart-total">
-                  <span>Total</span>
+                  <span>{t.total}</span>
                   <strong>{formatMoney(total, currency)}</strong>
                 </p>
               ) : (
-                <p className="cart-sub">Estos productos no comparten moneda: el total se confirma por WhatsApp.</p>
+                <p className="cart-sub">{t.noCommonCurrencyCart}</p>
               )}
             </>
           ) : step === "data" ? (
             <form id="cart-form" onSubmit={goContact} noValidate className="cart-form">
               <label className={`cart-field${bad.name ? " is-bad" : ""}${bad.name && shake ? " is-shake" : ""}`}>
-                <span>Tu nombre (obligatorio)</span>
+                <span>{t.nameLabel}</span>
                 <input
                   ref={nameRef}
                   value={name}
@@ -392,13 +450,13 @@ function CartDrawer({
                 />
               </label>
               <label className={`cart-field${bad.address ? " is-bad" : ""}${bad.address && shake ? " is-shake" : ""}`}>
-                <span>Dirección de entrega (obligatoria)</span>
+                <span>{t.addressLabel}</span>
                 <textarea
                   ref={addressRef}
                   value={address}
                   rows={3}
                   maxLength={240}
-                  placeholder="Calle, número, entre calles, municipio…"
+                  placeholder={t.addressPlaceholder}
                   onChange={(e) => {
                     setAddress(e.target.value);
                     if (bad.address) setBad((b) => ({ ...b, address: false }));
@@ -409,8 +467,8 @@ function CartDrawer({
                 />
               </label>
               <label className="cart-field">
-                <span>Nota para el pedido (opcional)</span>
-                <input value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)} placeholder="Ej.: llamar al llegar" />
+                <span>{t.noteLabel}</span>
+                <input value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)} placeholder={t.notePlaceholder} />
               </label>
               {error && (bad.name || bad.address) ? (
                 <p id="cart-err" className="cart-error" role="alert">
@@ -420,10 +478,10 @@ function CartDrawer({
             </form>
           ) : (
             <div className="cart-contact">
-              <p className="cart-sub">Elige con quién quieres hacer el pedido. Se abrirá su WhatsApp con tu pedido ya escrito.</p>
+              <p className="cart-sub">{t.chooseContact}</p>
               {orders.contacts.length === 0 ? (
                 <p className="cart-error" role="status">
-                  Ahora mismo no hay nadie disponible para atender pedidos. Vuelve a intentarlo más tarde; tu carrito se queda guardado.
+                  {t.nobody}
                 </p>
               ) : (
                 <ul className="cart-people">
@@ -433,7 +491,7 @@ function CartDrawer({
                         <span className="cart-person-dot" aria-hidden="true" />
                         <span>
                           <strong>{c.name}</strong>
-                          <small>Disponible · Escribir por WhatsApp</small>
+                          <small>{t.availableWhatsapp}</small>
                         </span>
                       </a>
                     </li>
@@ -441,12 +499,12 @@ function CartDrawer({
                 </ul>
               )}
               <details className="cart-preview">
-                <summary>Ver el mensaje que se enviará</summary>
+                <summary>{t.previewMessage}</summary>
                 <pre>{text}</pre>
               </details>
               {sent ? (
                 <div className="cart-sent" role="status">
-                  <p>¿Ya enviaste tu pedido por WhatsApp?</p>
+                  <p>{t.sentQuestion}</p>
                   <button
                     type="button"
                     className="cart-btn cart-btn-ghost"
@@ -455,7 +513,7 @@ function CartDrawer({
                       onClose();
                     }}
                   >
-                    Sí, vaciar el carrito
+                    {t.yesEmptyCart}
                   </button>
                 </div>
               ) : null}
@@ -468,24 +526,24 @@ function CartDrawer({
             {step === "cart" ? (
               <>
                 <button type="button" className="cart-link" onClick={clear}>
-                  Vaciar carrito
+                  {t.emptyCart}
                 </button>
                 <button type="button" className="cart-btn" onClick={() => setStep("data")}>
-                  Hacer pedido
+                  {t.placeOrder}
                 </button>
               </>
             ) : step === "data" ? (
               <>
                 <button type="button" className="cart-link" onClick={() => setStep("cart")}>
-                  ← Volver al carrito
+                  {t.backToCart}
                 </button>
                 <button type="submit" form="cart-form" className="cart-btn">
-                  Continuar
+                  {t.continue}
                 </button>
               </>
             ) : (
               <button type="button" className="cart-link" onClick={() => setStep("data")}>
-                ← Cambiar mis datos
+                {t.changeData}
               </button>
             )}
           </footer>

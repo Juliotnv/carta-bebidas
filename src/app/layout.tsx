@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{if(location.pathname.indexOf('/admin')===0){document.documentElement.setAttribute('data-theme','dark');return}var t=localStorage.getItem('carta_tema');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#f4eee5')}}catch(e){}})()",
+              "(function(){try{if(location.pathname.indexOf('/admin')===0){document.documentElement.setAttribute('data-theme','dark');return}var l=document.cookie.match(/(?:^|; )carta_idioma=([a-z]{2})(?:;|$)/);if(l)document.documentElement.lang=l[1];var t=localStorage.getItem('carta_tema');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#f4eee5')}}catch(e){}})()",
           }}
         />
       </head>

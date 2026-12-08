@@ -262,6 +262,13 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - La foto del agua con gas dice 300 ml, pero en la carta sigue de 500 ml; si el pomo es el de 300 ml, se cambia en el panel.
 - Si el dueño ya les había puesto una foto a mano, esa se queda.
 
+## Idiomas con banderita y carrito que se vacía solo (versión 1.5.10)
+- **Elegir idioma:** en la cabecera de la carta hay una banderita. Al tocarla salen **Español** (bandera de Cuba), **English**, **Français**, **Deutsch**, **Italiano** y **Русский**. Se cambia al momento, sin recargar, y el teléfono lo recuerda para la próxima vez. Sin elegir nada, la carta sale en español.
+- Se traducen los botones, avisos, horario, carrito, reseñas, «Arma tu…», los nombres de las secciones de fábrica (Whiskies, Rones, Cervezas…), los vasos de los cócteles y los formatos (Lata, Pequeña, 4 unidades…).
+- **No se traducen** los nombres ni las descripciones de los productos, porque los escribe el dueño, ni las secciones con nombres inventados por el dueño. El **mensaje del pedido por WhatsApp va siempre en español**, porque lo lee el bar; el cliente ve el aviso «(en español)».
+- El panel de administración sigue en español.
+- **Carrito:** lo que el cliente deja en el carrito se guarda en su teléfono, pero si pasan **12 horas sin tocarlo** se vacía solo (al volver a abrir la carta, o aunque la página siga abierta). Cada vez que agrega, quita o cambia algo, las 12 horas empiezan de nuevo. El nombre y la dirección de entrega sí se siguen recordando.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

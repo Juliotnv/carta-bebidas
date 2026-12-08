@@ -1,6 +1,7 @@
 import type { Bottle, Currency } from "./types";
 import { formatMl, isCocktail } from "./format";
 import { formatMoney, priceList, shotList } from "./money";
+import { dict, formatLabel, type Lang } from "./i18n";
 
 /** `key` es el id de la botella; si es por tragos termina en "~t". */
 export type CartLine = { key: string; bottle: Bottle; qty: number; shot: boolean; prices: Partial<Record<Currency, number>> };
@@ -78,7 +79,8 @@ function makerBottle(bottles: Bottle[], key: string): Bottle | null {
   }
   const title = kind === "pizza" ? `Pizza ${base.format || base.name}` : base.name;
   return {
-    ...base, id: key, name: title, format: "", prices, oldPrices: undefined, until: undefined, shots: false, image: null,
+    // `format` guarda el tamaño o tipo de la base, para poder nombrarla en otros idiomas
+    ...base, id: key, name: title, format: base.format, prices, oldPrices: undefined, until: undefined, shots: false, image: null,
     description: names || (kind === "pizza" ? "solo con la base" : "sin ingredientes extra"), ingredients: "", glass: "", volumeMl: 0, role: undefined,
   };
 }
@@ -105,7 +107,17 @@ export function makeLine(bottles: Bottle[], key: string, qty: number): CartLine 
   return { key, bottle, qty, shot, prices };
 }
 
-export function lineLabel(b: Bottle, shot = false): string {
+/** Nombre de la línea del pedido. El texto que va por WhatsApp siempre se arma en español. */
+export function lineLabel(b: Bottle, shot = false, lang: Lang = "es"): string {
+  if (lang !== "es") {
+    const t = dict(lang);
+    const desc = b.description === "solo con la base" ? t.plainPizza : b.description === "sin ingredientes extra" ? t.plainExtras : b.description;
+    if (isPlateKey(b.id)) return `${t.customPlate}: ${desc}`;
+    if (isMakerKey(b.id)) return `${t.customMaker(t.makerTitle(makerKindOf(b.id), b.format ? formatLabel(b.format, lang) : b.name))}: ${desc}`;
+    if (isCocktail(b)) return b.name;
+    if (shot) return t.shotOf(b.name);
+    return `${b.name} (${b.format ? `${formatLabel(b.format, lang)} · ` : ""}${formatMl(b.volumeMl)})`;
+  }
   if (isPlateKey(b.id)) return `Picada armada: ${b.description}`;
   if (isMakerKey(b.id)) return `${b.name} armada: ${b.description}`;
   if (isCocktail(b)) return b.name;

@@ -2,20 +2,24 @@
 
 import { useEffect, useState } from "react";
 import type { Review, ReviewMode } from "@/lib/types";
+import type { Lang } from "@/lib/i18n";
+import { useI18n, useT } from "./I18n";
 
 function Stars({ value }: { value: number }) {
+  const t = useT();
   return (
-    <span className="rev-stars" role="img" aria-label={`${value} de 5 estrellas`}>
+    <span className="rev-stars" role="img" aria-label={t.starsOf(value)}>
       {"★".repeat(value)}
       <span className="rev-stars-off">{"★".repeat(5 - value)}</span>
     </span>
   );
 }
 
-const fmt = (t: number) =>
-  new Date(t).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+const fmt = (time: number, lang: Lang) =>
+  new Date(time).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
 
 export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode }) {
+  const { lang, t } = useI18n();
   const [list, setList] = useState(reviews);
   const [rating, setRating] = useState(0);
   const [name, setName] = useState("");
@@ -47,8 +51,8 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
   async function send(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!rating) return setError("Elige cuántas estrellas das.");
-    if (text.trim().length < 5) return setError("Cuéntanos un poquito más (mínimo 5 letras).");
+    if (!rating) return setError(t.errStars);
+    if (text.trim().length < 5) return setError(t.errShort);
     setBusy(true);
     try {
       const res = await fetch("/api/resenas", {
@@ -58,7 +62,8 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? (data.errors ? String(Object.values(data.errors)[0]) : null) ?? "No pudimos enviar tu reseña. Inténtalo otra vez.");
+        // Los avisos del servidor vienen en español; en otro idioma se muestra uno general
+        setError((lang === "es" ? (data.error ?? (data.errors ? String(Object.values(data.errors)[0]) : null)) : null) ?? t.errSendReview);
         return;
       }
       if (data.review) setList((l) => [data.review as Review, ...l]);
@@ -67,7 +72,7 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
       setName("");
       setText("");
     } catch {
-      setError("Sin conexión. Inténtalo otra vez.");
+      setError(t.errOffline);
     } finally {
       setBusy(false);
     }
@@ -75,11 +80,11 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
 
   const label =
     list.length > 0
-      ? `${avg.toFixed(1).replace(".", ",")} · ${list.length} ${list.length === 1 ? "reseña" : "reseñas"}`
-      : "Reseñas";
+      ? `${lang === "en" ? avg.toFixed(1) : avg.toFixed(1).replace(".", ",")} · ${t.reviewCount(list.length)}`
+      : t.reviews;
 
   return (
-    <section className="rev" id="resenas" aria-label="Reseñas">
+    <section className="rev" id="resenas" aria-label={t.reviews}>
       <button
         type="button"
         className="rev-toggle"
@@ -89,7 +94,7 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
       >
         <span className="rev-toggle-star" aria-hidden="true">★</span>
         <span>{label}</span>
-        <span className="rev-toggle-action">{open ? "Ocultar" : "Ver reseñas"}</span>
+        <span className="rev-toggle-action">{open ? t.hide : t.seeReviews}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true" className={open ? "is-up" : ""}>
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -106,37 +111,37 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
                     <Stars value={r.rating} />
                   </div>
                   <p>{r.text}</p>
-                  <time className="rev-date" dateTime={new Date(r.createdAt).toISOString()}>{fmt(r.createdAt)}</time>
+                  <time className="rev-date" dateTime={new Date(r.createdAt).toISOString()}>{fmt(r.createdAt, lang)}</time>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="rev-empty">Todavía no hay reseñas. ¡Sé el primero en dejar una!</p>
+            <p className="rev-empty">{t.noReviews}</p>
           )}
 
           {mode !== "off" ? (
             done ? (
               <p className="rev-thanks" role="status">
                 {done === "pending"
-                  ? "¡Gracias! Tu reseña saldrá en cuanto la revisemos."
-                  : "¡Gracias por tu reseña!"}
+                  ? t.thanksPending
+                  : t.thanks}
               </p>
             ) : !writing ? (
               <button type="button" className="rev-write" onClick={() => setWriting(true)}>
-                Escribir una reseña
+                {t.writeReview}
               </button>
             ) : (
               <form className="rev-form" onSubmit={send} noValidate>
                 <fieldset className="rev-rate">
-                  <legend>Tu valoración</legend>
-                  <div role="radiogroup" aria-label="Estrellas">
+                  <legend>{t.yourRating}</legend>
+                  <div role="radiogroup" aria-label={t.stars}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
                         key={n}
                         type="button"
                         role="radio"
                         aria-checked={rating === n}
-                        aria-label={`${n} ${n === 1 ? "estrella" : "estrellas"}`}
+                        aria-label={t.nStars(n)}
                         className={n <= rating ? "is-on" : ""}
                         onClick={() => setRating(n)}
                       >
@@ -146,11 +151,11 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
                   </div>
                 </fieldset>
                 <label className="rev-field">
-                  <span>Tu nombre (opcional)</span>
+                  <span>{t.nameOptional}</span>
                   <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
                 </label>
                 <label className="rev-field">
-                  <span>Tu opinión</span>
+                  <span>{t.yourOpinion}</span>
                   <textarea value={text} maxLength={600} rows={3} onChange={(e) => setText(e.target.value)} />
                 </label>
                 <div className="rev-trap" aria-hidden="true">
@@ -162,13 +167,13 @@ export function Reviews({ reviews, mode }: { reviews: Review[]; mode: ReviewMode
                 {error ? <p className="rev-error" role="alert">{error}</p> : null}
                 <div className="rev-actions">
                   <button type="submit" className="rev-send" disabled={busy}>
-                    {busy ? "Enviando…" : "Enviar reseña"}
+                    {busy ? t.sending : t.sendReview}
                   </button>
                   <button type="button" className="rev-cancel" onClick={() => setWriting(false)}>
-                    Cancelar
+                    {t.cancel}
                   </button>
                 </div>
-                {mode === "moderated" ? <p className="rev-note">Las reseñas se publican después de revisarlas.</p> : null}
+                {mode === "moderated" ? <p className="rev-note">{t.moderatedNote}</p> : null}
               </form>
             )
           ) : null}

@@ -6,6 +6,8 @@ import type { Bottle, PublicData, Section, SectionKind } from "@/lib/types";
 import { bottleScale, daysLeft, formatMl, isCocktail, shortDate, slug } from "@/lib/format";
 import { discountPercent, formatMoney, oldPriceList, priceList, shotList } from "@/lib/money";
 import { lineKey } from "@/lib/order";
+import { formatLabel, glassLabel, ownerText, sectionLabel } from "@/lib/i18n";
+import { useI18n } from "./I18n";
 import { Stepper, useCart } from "./Cart";
 import { BottlePicture } from "./BottlePicture";
 import { DishArt } from "./FoodArt";
@@ -39,6 +41,7 @@ function Row({
   kindOf: (bottle: Bottle) => SectionKind;
   onPick: (bottle: Bottle) => void;
 }) {
+  const { lang, t } = useI18n();
   const scroller = useRef<HTMLUListElement>(null);
   const dragged = useRef(false);
   const [edge, setEdge] = useState({ left: false, right: false });
@@ -131,7 +134,7 @@ function Row({
         className="bar-arrow bar-arrow-left"
         onClick={() => go(-1)}
         disabled={!edge.left}
-        aria-label="Ver botellas anteriores"
+        aria-label={t.prevBottles}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15 5 8 12l7 7" />
@@ -142,7 +145,7 @@ function Row({
         className="bar-arrow bar-arrow-right"
         onClick={() => go(1)}
         disabled={!edge.right}
-        aria-label="Ver más botellas"
+        aria-label={t.moreBottles}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m9 5 7 7-7 7" />
@@ -169,7 +172,7 @@ function Row({
               type="button"
               className={`bar-bottle${bottle.available ? "" : " is-out"}`}
               onClick={() => onPick(bottle)}
-              aria-label={`${bottle.name}${isCocktail(bottle) ? "" : ", " + (bottle.format ? bottle.format + ", " : "") + formatMl(bottle.volumeMl)}. Ver precio`}
+              aria-label={`${bottle.name}${isCocktail(bottle) ? "" : ", " + (bottle.format ? formatLabel(bottle.format, lang) + ", " : "") + formatMl(bottle.volumeMl)}. ${t.seePrice}`}
             >
               <span className="bar-shot">
                 <BottlePicture bottle={bottle} kind={kindOf(bottle)} />
@@ -186,16 +189,16 @@ function Row({
                 ) : null}
                 <span className="bar-meta">
                   {isCocktail(bottle) ? (
-                    bottle.glass || "Cóctel"
+                    glassLabel(bottle.glass, lang) || t.cocktail
                   ) : (
                     <>
-                      {bottle.format ? <span className="bar-format">{bottle.format} · </span> : null}
+                      {bottle.format ? <span className="bar-format">{formatLabel(bottle.format, lang)} · </span> : null}
                       {formatMl(bottle.volumeMl)}
                     </>
                   )}
                   {prices.length > 1 ? ` · ${prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}` : ""}
                 </span>
-                {!bottle.available ? <span className="bar-out">Agotado</span> : null}
+                {!bottle.available ? <span className="bar-out">{t.soldOut}</span> : null}
               </span>
             </button>
           </li>
@@ -223,6 +226,7 @@ export function Detail({
   onClose: () => void;
   onStep: (dir: -1 | 1) => void;
 }) {
+  const { lang, t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const bottlePrices = priceList(bottle);
   const isDish = kind === "dish";
@@ -288,9 +292,9 @@ export function Detail({
         className={`bar-card${photoCard ? " is-photo" : ""}${isOffer ? " is-offer" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-label={`${bottle.name}: precio`}
+        aria-label={t.priceOf(bottle.name)}
       >
-        <button type="button" className="bar-close" data-close onClick={onClose} aria-label="Cerrar">
+        <button type="button" className="bar-close" data-close onClick={onClose} aria-label={t.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
@@ -306,7 +310,7 @@ export function Detail({
               ) : (
                 <DishArt bottle={bottle} kind={kind} />
               )}
-              {isOffer ? <span className="oferta-badge">Oferta{pct > 0 ? ` −${pct}%` : ""}</span> : null}
+              {isOffer ? <span className="oferta-badge">{t.offer}{pct > 0 ? ` −${pct}%` : ""}</span> : null}
             </div>
           ) : null
         ) : (
@@ -317,28 +321,28 @@ export function Detail({
 
         <div className="bar-card-info">
           <p className="bar-card-kicker">
-            {bottle.category}
-            {total > 1 ? ` · ${index + 1} de ${total}` : ""}
+            {sectionLabel(bottle.category, lang)}
+            {total > 1 ? ` · ${t.ofN(index + 1, total)}` : ""}
           </p>
           <h2 className="bar-card-name">{bottle.name}</h2>
           <p className="bar-card-size">
             {isOffer
               ? bottle.until
                 ? left === 0
-                  ? "¡Último día!"
-                  : `Válida hasta el ${shortDate(bottle.until)}`
-                : "Oferta especial"
+                  ? t.lastDay
+                  : t.validUntil(shortDate(bottle.until))
+                : t.specialOffer
               : isDish
-                ? bottle.format || "Plato"
+                ? formatLabel(bottle.format, lang) || t.dish
                 : isCocktail(bottle)
                   ? bottle.glass
-                    ? `Se sirve en: ${bottle.glass}`
-                    : "Cóctel"
-                  : `${bottle.format ? `${bottle.format} · ` : ""}${formatMl(bottle.volumeMl)}`}
+                    ? t.servedIn(glassLabel(bottle.glass, lang))
+                    : t.cocktail
+                  : `${bottle.format ? `${formatLabel(bottle.format, lang)} · ` : ""}${formatMl(bottle.volumeMl)}`}
           </p>
           {bottle.description ? <p className="bar-card-desc">{bottle.description}</p> : null}
           {isCocktail(bottle) && !isOffer && bottle.ingredients ? (
-            <ul className="bar-ingredients" aria-label="Ingredientes">
+            <ul className="bar-ingredients" aria-label={t.ingredients}>
               {bottle.ingredients.split("\n").map((line, i) => (
                 <li key={i}>{line}</li>
               ))}
@@ -351,10 +355,10 @@ export function Detail({
             <span className="bar-orn-line" />
           </div>
           {hasShots ? (
-            <div className="bar-mode" role="group" aria-label="Cómo quieres pedirlo">
+            <div className="bar-mode" role="group" aria-label={t.howToOrder}>
               {[
-                { shot: false, label: isCocktail(bottle) ? "Entero" : "Botella", p: bottlePrices[0] },
-                { shot: true, label: "Trago", p: shotPrices[0] },
+                { shot: false, label: isCocktail(bottle) ? t.whole : t.bottle, p: bottlePrices[0] },
+                { shot: true, label: t.shot, p: shotPrices[0] },
               ].map((o) => (
                 <button
                   key={String(o.shot)}
@@ -382,7 +386,7 @@ export function Detail({
               </p>
               {oldPrices.length > 0 ? (
                 <p className="bar-price-old">
-                  Antes: <s>{oldPrices.map((p) => formatMoney(p.cents, p.currency)).join("  ·  ")}</s>
+                  {t.before} <s>{oldPrices.map((p) => formatMoney(p.cents, p.currency)).join("  ·  ")}</s>
                 </p>
               ) : null}
               {prices.length > 1 ? (
@@ -392,11 +396,11 @@ export function Detail({
               ) : null}
             </>
           ) : null}
-          {!bottle.available ? <p className="bar-card-out">No disponible por ahora</p> : null}
+          {!bottle.available ? <p className="bar-card-out">{t.unavailable}</p> : null}
 
           {cart.enabled && bottle.available && prices.length > 0 ? (
             <div className="bar-buy">
-              <Stepper value={qty} onChange={(n) => { setQty(Math.max(1, Math.min(99, n))); setNote(""); }} label="Cantidad" />
+              <Stepper value={qty} onChange={(n) => { setQty(Math.max(1, Math.min(99, n))); setNote(""); }} label={t.quantity} />
               <button
                 type="button"
                 className="bar-add"
@@ -404,20 +408,20 @@ export function Detail({
                   const added = cart.add(cartKey, qty);
                   setNote(
                     added === 0
-                      ? "Ya tienes el máximo (99) de este producto."
+                      ? t.maxReached
                       : added < qty
-                        ? `Se agregaron ${added} (máximo 99 por producto).`
-                        : "Agregado al carrito",
+                        ? t.addedSome(added)
+                        : t.addedToCart,
                   );
                 }}
               >
-                {shotMode ? "Agregar trago al carrito" : "Agregar al carrito"}
+                {shotMode ? t.addShotToCart : t.addToCart}
               </button>
             </div>
           ) : null}
           {note || inCart > 0 ? (
             <p className="bar-buy-note" role="status">
-              {note || `Tienes ${inCart} en el carrito`}{" "}
+              {note || t.inCart(inCart)}{" "}
               <button
                 type="button"
                 className="bar-buy-link"
@@ -426,7 +430,7 @@ export function Detail({
                   cart.open();
                 }}
               >
-                Ver carrito
+                {t.seeCart}
               </button>
             </p>
           ) : null}
@@ -434,12 +438,12 @@ export function Detail({
 
           {total > 1 ? (
             <div className="bar-card-nav">
-              <button type="button" onClick={() => onStep(-1)} aria-label="Anterior">
+              <button type="button" onClick={() => onStep(-1)} aria-label={t.previous}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M15 5 8 12l7 7" />
                 </svg>
               </button>
-              <button type="button" onClick={() => onStep(1)} aria-label="Siguiente">
+              <button type="button" onClick={() => onStep(1)} aria-label={t.next}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m9 5 7 7-7 7" />
                 </svg>
@@ -455,13 +459,14 @@ export function Detail({
 }
 
 function DishGrid({ dishes, onPick }: { dishes: Bottle[]; onPick: (b: Bottle) => void }) {
+  const { lang, t } = useI18n();
   return (
     <ul className="dish-grid">
       {dishes.map((d) => {
         const prices = priceList(d);
         return (
           <li key={d.id}>
-            <button type="button" className={`dish-card${d.available ? "" : " is-out"}`} onClick={() => onPick(d)} aria-label={`${d.name}. Ver precio`}>
+            <button type="button" className={`dish-card${d.available ? "" : " is-out"}`} onClick={() => onPick(d)} aria-label={`${d.name}. ${t.seePrice}`}>
               <span className="dish-photo">
                 {d.image ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -469,11 +474,11 @@ function DishGrid({ dishes, onPick }: { dishes: Bottle[]; onPick: (b: Bottle) =>
                 ) : (
                   <DishArt bottle={d} />
                 )}
-                {!d.available ? <span className="dish-out">Agotado</span> : null}
+                {!d.available ? <span className="dish-out">{t.soldOut}</span> : null}
               </span>
               <span className="dish-body">
                 <span className="dish-name">{d.name}</span>
-                {d.format || d.glass ? <span className="dish-portion">{d.format || d.glass}</span> : null}
+                {d.format || d.glass ? <span className="dish-portion">{d.format ? formatLabel(d.format, lang) : glassLabel(d.glass, lang)}</span> : null}
                 {d.description ? <span className="dish-desc">{d.description}</span> : null}
                 {prices.length > 0 ? (
                   <span className="dish-price">
@@ -496,6 +501,7 @@ export function Menu({
   bottles,
   query = "",
 }: Pick<PublicData, "settings" | "sections" | "bottles"> & { query?: string }) {
+  const { lang, t } = useI18n();
   // Las ofertas van en su propia franja destacada; aquí solo se muestran las demás secciones que tienen algo
   const kindOf = (b: Bottle): SectionKind => sections.find((x) => x.name === b.category)?.kind ?? "bottle";
   const offerNames = new Set(sections.filter((x) => x.kind === "offer").map((x) => x.name));
@@ -513,7 +519,7 @@ export function Menu({
   const searching = q.length > 0;
   const list = searching
     ? regular.filter((b) => !["build", "pizza", "burger"].includes(kindOf(b))).filter((b) =>
-        [b.name, b.description, b.category, b.ingredients, b.glass, b.format].some((t) => t.toLowerCase().includes(q)),
+        [b.name, b.description, b.category, b.ingredients, b.glass, b.format, sectionLabel(b.category, lang), glassLabel(b.glass, lang), formatLabel(b.format, lang)].some((x) => x.toLowerCase().includes(q)),
       )
     : regular.filter((b) => b.category === active);
   const pickedIndex = list.findIndex((b) => b.id === pickedId);
@@ -560,7 +566,7 @@ export function Menu({
         <div className="bar-head">
           <div className="bar-plaque">
             <h2 id="carta-titulo">
-              {searching ? "Resultados" : active ? (cocktails ? active : `Selección de ${active}`) : "Carta de bebidas"}
+              {searching ? t.results : active ? (cocktails ? sectionLabel(active, lang) : t.selectionOf(sectionLabel(active, lang))) : t.defaultName}
             </h2>
           </div>
           <span className="bar-head-diamond" aria-hidden="true" />
@@ -569,23 +575,23 @@ export function Menu({
               <span className="bar-sub-line" aria-hidden="true" />
               <span>
                 {searching
-                  ? settings.subtitle
+                  ? ownerText(settings.subtitle, lang)
                   : activeSection?.kind === "dish"
-                    ? "Para compartir"
+                    ? t.toShare
                     : activeSection?.kind === "build"
-                      ? "Arma tu picada a tu gusto"
+                      ? t.buildPlateSub
                       : activeSection?.kind === "pizza"
-                        ? "Elige el tamaño y ponle lo que quieras"
+                        ? t.buildPizzaSub
                         : activeSection?.kind === "burger"
-                          ? "Capa por capa, a tu gusto"
-                          : settings.subtitle}
+                          ? t.buildBurgerSub
+                          : ownerText(settings.subtitle, lang)}
               </span>
               <span className="bar-sub-line" aria-hidden="true" />
             </p>
           ) : null}
 
           {builders.length > 0 && shown.length > 1 && !searching ? (
-            <nav className="bar-build-row" aria-label="Arma tu pedido">
+            <nav className="bar-build-row" aria-label={t.buildNav}>
               {builders.map((x) => (
                 <button
                   key={x.id}
@@ -597,7 +603,7 @@ export function Menu({
                   <span className="bar-build-art">
                     {x.kind === "build" ? <PlateMini /> : <MakerMini kind={x.kind === "pizza" ? "pizza" : "burger"} />}
                   </span>
-                  <span className="bar-build-name">{x.name}</span>
+                  <span className="bar-build-name">{sectionLabel(x.name, lang)}</span>
                 </button>
               ))}
             </nav>
@@ -612,15 +618,15 @@ export function Menu({
                 aria-controls="bar-sections-list"
                 onClick={() => setListOpen((v) => !v)}
               >
-                <span className="bar-sections-label">Bebidas y más</span>
+                <span className="bar-sections-label">{t.drinksAndMore}</span>
                 <span className="bar-sections-current">
-                  {others.some((x) => x.name === active) ? active : `${others.length} secciones`}
+                  {others.some((x) => x.name === active) ? sectionLabel(active, lang) : t.nSections(others.length)}
                 </span>
                 <svg className="bar-sections-chev" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
-              <div id="bar-sections-list" className="bar-tabs" role="tablist" aria-label="Secciones de la carta" hidden={!listOpen}>
+              <div id="bar-sections-list" className="bar-tabs" role="tablist" aria-label={t.sectionsLabel} hidden={!listOpen}>
                 {others.map((x) => (
                   <button
                     key={x.id}
@@ -630,7 +636,7 @@ export function Menu({
                     className={x.name === active ? "is-active" : ""}
                     onClick={() => open(x.name)}
                   >
-                    {x.name}
+                    {sectionLabel(x.name, lang)}
                   </button>
                 ))}
               </div>
@@ -638,7 +644,7 @@ export function Menu({
           ) : others.length === 1 && builders.length > 0 && !searching ? (
             <div className="bar-tabs">
               <button type="button" className={others[0].name === active ? "is-active" : ""} onClick={() => open(others[0].name)}>
-                {others[0].name}
+                {sectionLabel(others[0].name, lang)}
               </button>
             </div>
           ) : null}
@@ -646,7 +652,7 @@ export function Menu({
 
         {list.length === 0 ? (
           <div className="bar-empty">
-            <p>{searching ? `No encontramos «${query.trim()}». Prueba con otra palabra.` : "La carta se está preparando. ¡Vuelve pronto!"}</p>
+            <p>{searching ? t.notFound(query.trim()) : t.preparing}</p>
           </div>
         ) : (
           activeSection?.kind === "build" && !searching ? (

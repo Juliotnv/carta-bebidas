@@ -6,6 +6,8 @@ import { formatMoney, priceList } from "@/lib/money";
 import { makeLine, MAX_PLATE, plateKey } from "@/lib/order";
 import { BOARD_SVG, ingredientKind, layoutPortion, piecesPerPortion, ZONES } from "@/lib/ingredientArt";
 import { useCart } from "./Cart";
+import { formatLabel } from "@/lib/i18n";
+import { useI18n } from "./I18n";
 import { IngredientBowl, IngredientDefs, IngredientPiece } from "./IngredientArt";
 
 /** Una porción servida en la tabla: un toque = una porción (4 tostones, 4 lascas de queso…). */
@@ -13,9 +15,12 @@ type Portion = { uid: number; id: string; zone: number; nth: number; landed: boo
 
 export function PlateBuilder({ items }: { items: Bottle[] }) {
   const cart = useCart();
+  const { lang, t } = useI18n();
   const [portions, setPortionsState] = useState<Portion[]>([]);
   const list = useRef<Portion[]>([]);
   const [note, setNote] = useState("");
+  // El aviso de «agregada al pedido» lleva el enlace para ver el pedido
+  const [noteAdded, setNoteAdded] = useState(false);
   const uid = useRef(1);
   const boardRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -30,8 +35,9 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
   const landed = portions.filter((p) => p.landed);
   const countOf = (id: string) => portions.filter((p) => p.id === id).length;
 
-  function say(text: string) {
+  function say(text: string, added = false) {
     setNote(text);
+    setNoteAdded(added);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setNote(""), 2600);
   }
@@ -45,7 +51,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
     if (!item.available) return;
     const now = list.current;
     if (now.length >= MAX_PLATE) {
-      say(`La tabla ya está llena (máximo ${MAX_PLATE} porciones).`);
+      say(t.plateFull(MAX_PLATE));
       return;
     }
     const same = now.filter((p) => p.id === item.id);
@@ -113,7 +119,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
     const i = now.map((p) => p.id).lastIndexOf(it.id);
     if (i < 0) return;
     setPortions([...now.slice(0, i), ...now.slice(i + 1)]);
-    say(`Una porción de ${it.name.toLowerCase()} menos`);
+    say(t.portionLess(it.name));
   }
 
   const ids = landed.map((p) => p.id);
@@ -131,7 +137,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
     return (
       <span key={it.id} className="pb-cell">
       {n > 0 ? (
-        <button type="button" className="mk-minus pb-minus" onClick={() => removeOneOf(it)} aria-label={`Quitar una porción de ${it.name}`} title="Quitar una porción">
+        <button type="button" className="mk-minus pb-minus" onClick={() => removeOneOf(it)} aria-label={t.removePortionOf(it.name)} title={t.removePortion}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 12h12" />
           </svg>
@@ -142,14 +148,14 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
         className={`pb-token${it.available ? "" : " is-out"}${n > 0 ? " is-on" : ""}`}
         disabled={!it.available}
         onClick={(e) => addItem(it, e.currentTarget)}
-        aria-label={`Agregar ${it.name}${it.format ? ` (${it.format})` : ""}${price ? `, ${formatMoney(price.cents, price.currency)}` : ""}${n ? `. En tu tabla: ${n}` : ""}`}
+        aria-label={`${t.addX(it.name)}${it.format ? ` (${formatLabel(it.format, lang)})` : ""}${price ? `, ${formatMoney(price.cents, price.currency)}` : ""}${n ? `. ${t.onBoard(n)}` : ""}`}
       >
         <span className="pb-ram">
           <IngredientBowl item={it} />
           {n > 0 ? <span className="pb-badge">{n}</span> : null}
         </span>
         <span className="pb-token-name">{it.name}</span>
-        <span className="pb-token-price">{!it.available ? "Agotado" : price ? formatMoney(price.cents, price.currency) : ""}</span>
+        <span className="pb-token-price">{!it.available ? t.soldOut : price ? formatMoney(price.cents, price.currency) : ""}</span>
       </button>
       </span>
     );
@@ -181,7 +187,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
                     ["--d" as string]: `${i * 55}ms`,
                   }}
                   onClick={() => removePortion(p.uid)}
-                  aria-label={`Quitar una porción de ${it.name}`}
+                  aria-label={t.removePortionOf(it.name)}
                 >
                   {/* En la tabla siempre van piezas dibujadas: una foto del plato no sirve como pieza suelta */}
                   <IngredientPiece item={{ name: it.name, image: null }} seed={s.seed} className="pb-piece-art" />
@@ -190,9 +196,9 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
             })}
             {portions.length === 0 ? (
               <p className="pb-hint">
-                Toca un ingrediente
+                {t.boardHint1}
                 <br />
-                para servirlo en la tabla
+                {t.boardHint2}
               </p>
             ) : null}
           </div>
@@ -203,7 +209,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
 
       <div className="pb-summary" aria-live="polite">
         {landed.length === 0 ? (
-          <p className="pb-empty">Cada toque sirve una porción. Para quitar, toca la pieza en la tabla o el «−» de su cuenco.</p>
+          <p className="pb-empty">{t.plateEmpty}</p>
         ) : (
           <>
             <p className="pb-list">
@@ -215,15 +221,15 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
                 .join(" · ")}
             </p>
             <p className="pb-count">
-              {landed.length} de {MAX_PLATE} porciones
+              {t.portionsOf(landed.length, MAX_PLATE)}
             </p>
             <p className="pb-total">
               {prices.length ? (
                 <>
-                  <span>Total</span> <strong>{prices.map((x) => formatMoney(x.cents, x.currency)).join(" · ")}</strong>
+                  <span>{t.total}</span> <strong>{prices.map((x) => formatMoney(x.cents, x.currency)).join(" · ")}</strong>
                 </>
               ) : (
-                <span>Algún ingrediente no tiene precio en una misma moneda; consulta el total en el local.</span>
+                <span>{t.noCommonCurrency}</span>
               )}
             </p>
             <div className="pb-actions">
@@ -234,17 +240,17 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
                   onClick={() => {
                     cart.add(key, 1);
                     setPortions([]);
-                    say("¡Picada agregada a tu pedido!");
+                    say(t.plateAdded, true);
                   }}
                 >
-                  Agregar al pedido
+                  {t.addToOrder}
                 </button>
               ) : null}
               <button type="button" className="pb-btn" onClick={() => setPortions(list.current.slice(0, -1))}>
-                Quitar la última
+                {t.removeLastPortion}
               </button>
               <button type="button" className="pb-btn" onClick={() => setPortions([])}>
-                Vaciar la tabla
+                {t.emptyBoard}
               </button>
             </div>
           </>
@@ -252,9 +258,9 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
         {note ? (
           <p className="pb-note" role="status">
             {note}{" "}
-            {cart.enabled && note.startsWith("¡Picada") ? (
+            {cart.enabled && noteAdded ? (
               <button type="button" className="pb-link" onClick={cart.open}>
-                Ver mi pedido
+                {t.seeMyOrder}
               </button>
             ) : null}
           </p>

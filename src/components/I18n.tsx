@@ -1,0 +1,33 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { DEFAULT_LANG, dict, LANG_COOKIE, type Dict, type Lang } from "@/lib/i18n";
+
+type I18nApi = { lang: Lang; t: Dict; setLang: (lang: Lang) => void };
+
+const I18nContext = createContext<I18nApi>({ lang: DEFAULT_LANG, t: dict(DEFAULT_LANG), setLang: () => undefined });
+
+export const useI18n = () => useContext(I18nContext);
+export const useT = () => useContext(I18nContext).t;
+
+/**
+ * Idioma de la carta pública. El servidor ya pinta la página en el idioma guardado (cookie) y,
+ * al cambiarlo, todo se traduce al momento en el teléfono sin recargar.
+ */
+export function I18nProvider({ lang: initial, title, children }: { lang: Lang; title: string; children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initial);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = dict(lang).metaTitle(title);
+  }, [lang, title]);
+
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    // Un año; la lee el servidor para pintar la carta ya traducida la próxima vez
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  }, []);
+
+  const api = useMemo(() => ({ lang, t: dict(lang), setLang }), [lang, setLang]);
+  return <I18nContext.Provider value={api}>{children}</I18nContext.Provider>;
+}

@@ -18,6 +18,8 @@ import {
   type Layer,
 } from "@/lib/builderArt";
 import { useCart } from "./Cart";
+import { formatLabel } from "@/lib/i18n";
+import { useI18n } from "./I18n";
 import { IngredientArtFor } from "./IngredientThumb";
 
 type Pick = { uid: number; id: string };
@@ -33,6 +35,8 @@ const svg = (html: string, className: string, style?: React.CSSProperties) => (
 
 export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind }) {
   const cart = useCart();
+  // `tx` son los textos en el idioma elegido (la `t` de más abajo es el tipo de ingrediente)
+  const { lang, t: tx } = useI18n();
   const bases = items.filter((b) => b.role === "base");
   const extras = items.filter((b) => b.role !== "base");
   const [baseId, setBaseId] = useState(() => (bases[Math.min(1, bases.length - 1)] ?? bases[0])?.id ?? "");
@@ -57,7 +61,6 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
   const key = base ? makerKey(kind, base.id, picks.map((p) => p.id)) : "";
   const line = key ? makeLine(items, key, 1) : null;
   const totals = line ? priceList(line) : [];
-  const noun = kind === "pizza" ? "pizza" : "hamburguesa";
 
   function flashDelta(it: Bottle, sign: 1 | -1) {
     const p = priceList(it)[0];
@@ -72,7 +75,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     const extras = picks.length - new Set(picks.map((p) => p.id)).size;
     const full = n > 0 && (extras >= MAX_EXTRAS || picks.length >= MAX_MAKER);
     if (full || (kind === "pizza" && n >= MAX_SAME)) {
-      setCaption(full ? `Tu ${noun} ya va bien cargada: ${it.name.toLowerCase()} no cabe otra vez.` : `${it.name}: ya va triple. ¡No cabe más!`);
+      setCaption(full ? tx.tooLoaded(kind, it.name) : tx.alreadyTriple(it.name));
       if (kind === "pizza") {
         // Las piezas caen, rebotan en la pizza y se van: se ve que no caben
         const b = { n: Date.now(), id: it.id };
@@ -93,7 +96,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     setPicks((list) => [...list, { uid: u, id: it.id }]);
     setAdded(false);
     setEmptyAsk(false);
-    setCaption(n === 0 ? `${it.name} agregado` : n === 1 ? `Extra de ${it.name.toLowerCase()}` : `Triple de ${it.name.toLowerCase()}`);
+    setCaption(n === 0 ? tx.xAdded(it.name) : n === 1 ? tx.extraOf(it.name) : tx.tripleOf(it.name));
     flashDelta(it, 1);
   }
 
@@ -105,7 +108,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     });
     setAdded(false);
     if (it) {
-      setCaption(`${it.name} quitado`);
+      setCaption(tx.xRemoved(it.name));
       flashDelta(it, -1);
     }
   }
@@ -120,7 +123,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     setEmptyAsk(false);
     cart.add(key, 1);
     setAdded(true);
-    setCaption(`¡${kind === "pizza" ? "Pizza" : "Hamburguesa"} agregada a tu pedido!`);
+    setCaption(tx.makerAdded(kind));
     later(() => {
       setPicks([]);
       setAdded(false);
@@ -173,7 +176,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
   }, [kind, picks, items, base]);
 
   if (!base) {
-    return <p className="mk-empty">Falta la base: en el panel, marca como «base» al menos un {kind === "pizza" ? "tamaño de pizza" : "tipo de hamburguesa"}.</p>;
+    return <p className="mk-empty">{tx.missingBase(kind)}</p>;
   }
 
   const basePrice = priceList(base)[0];
@@ -195,7 +198,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     return (
       <span key={it.id} className="mk-cell">
         {n > 0 ? (
-          <button type="button" className="mk-minus" onClick={() => removeOne(it.id)} aria-label={`Quitar un ${it.name}`} title="Quitar uno">
+          <button type="button" className="mk-minus" onClick={() => removeOne(it.id)} aria-label={tx.removeOneOf(it.name)} title={tx.removeOne}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 12h12" />
             </svg>
@@ -206,7 +209,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           className={`mk-token${n ? " is-on" : ""}${it.available ? "" : " is-out"}`}
           disabled={!it.available}
           onClick={(e) => add(it, e.currentTarget)}
-          aria-label={`Agregar ${it.name}${p ? `, ${formatMoney(p.cents, p.currency)}` : ""}${n ? `. Llevas ${n}` : ""}`}
+          aria-label={`${tx.addX(it.name)}${p ? `, ${formatMoney(p.cents, p.currency)}` : ""}${n ? `. ${tx.youHave(n)}` : ""}`}
         >
           <span className="mk-token-art">
             <IngredientArtFor item={it} kind={kind} />
@@ -217,7 +220,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
             ) : null}
           </span>
           <span className="mk-token-name">{it.name}</span>
-          <span className="mk-token-price">{!it.available ? "Agotado" : p ? `+${formatMoney(p.cents, p.currency)}` : ""}</span>
+          <span className="mk-token-price">{!it.available ? tx.soldOut : p ? `+${formatMoney(p.cents, p.currency)}` : ""}</span>
         </button>
       </span>
     );
@@ -228,7 +231,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
       <span className="pb-defs" dangerouslySetInnerHTML={{ __html: kind === "pizza" ? PIZZA_DEFS : BURGER_DEFS }} />
 
       {bases.length > 1 ? (
-        <div className="mk-sizes" role="radiogroup" aria-label={kind === "pizza" ? "Tamaño de la pizza" : "Tipo de hamburguesa"}>
+        <div className="mk-sizes" role="radiogroup" aria-label={tx.sizeGroup(kind)}>
           {bases.map((b) => {
             const p = priceList(b)[0];
             return (
@@ -242,10 +245,10 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
                 onClick={() => {
                   setBaseId(b.id);
                   setAdded(false);
-                  setCaption(`${kind === "pizza" ? "Tamaño" : "Hamburguesa"}: ${b.format || b.name}`);
+                  setCaption(tx.sizeCaption(kind, b.format ? formatLabel(b.format, lang) : b.name));
                 }}
               >
-                <span>{b.format || b.name}</span>
+                <span>{b.format ? formatLabel(b.format, lang) : b.name}</span>
                 {p ? <small>{formatMoney(p.cents, p.currency)}</small> : null}
               </button>
             );
@@ -288,7 +291,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
                     key={`${u}-${i}`}
                     className={`mk-top is-tap${o ? " is-fly" : ""}`}
                     style={style}
-                    title={`Quitar ${it.name}`}
+                    title={tx.removeX(it.name)}
                     onClick={() => removeOne(it.id, u)}
                     dangerouslySetInnerHTML={{ __html: toppingSvg(t, s.seed) }}
                   />
@@ -335,7 +338,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
               <span
                 key={l.key}
                 className={`mk-layer${l.fresh ? ` is-tap ${o ? "is-fly" : "is-fresh"}` : ""}`}
-                title={l.uid !== undefined ? "Tocar para quitar" : undefined}
+                title={l.uid !== undefined ? tx.tapToRemove : undefined}
                 onClick={
                   l.uid !== undefined
                     ? () => {
@@ -380,26 +383,26 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
       {more.length > 0 ? <div className="pb-more mk-more">{more.map(cell)}</div> : null}
 
       <p className="mk-caption" aria-live="polite">
-        {caption || (picks.length === 0 ? "Toca un ingrediente para agregarlo" : " ")}
+        {caption || (picks.length === 0 ? tx.tapIngredient : " ")}
       </p>
 
       <div className="pb-summary mk-summary" aria-live="polite">
         {picks.length === 0 ? (
-          <p className="pb-empty">Toca un ingrediente para agregarlo. Para quitarlo, tócalo en la {kind === "pizza" ? "pizza" : "hamburguesa"} o usa el «−» de su botón.</p>
+          <p className="pb-empty">{tx.makerEmpty(kind)}</p>
         ) : (
           <p className="pb-list">{summary}</p>
         )}
         <p className="pb-count">
-          {kind === "pizza" ? `Pizza ${base.format || base.name}` : `Hamburguesa ${(base.format || base.name).toLowerCase()}`}
-          {basePrice ? ` · base ${formatMoney(basePrice.cents, basePrice.currency)}` : ""}
+          {tx.makerTitle(kind, base.format ? formatLabel(base.format, lang) : base.name)}
+          {basePrice ? ` · ${tx.basePrice(formatMoney(basePrice.cents, basePrice.currency))}` : ""}
         </p>
         <p className="pb-total mk-total">
           {totals.length ? (
             <>
-              <span>Total</span> <strong>{totals.map((x) => formatMoney(x.cents, x.currency)).join(" · ")}</strong>
+              <span>{tx.total}</span> <strong>{totals.map((x) => formatMoney(x.cents, x.currency)).join(" · ")}</strong>
             </>
           ) : (
-            <span>Algún ingrediente no tiene precio en una misma moneda; consulta el total en el local.</span>
+            <span>{tx.noCommonCurrency}</span>
           )}
           {delta ? (
             <span key={delta.n} className="mk-delta" aria-hidden="true">
@@ -410,10 +413,8 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
 
         {emptyAsk && cart.enabled ? (
           <div className="mk-ask" role="alert">
-            <p className="mk-ask-title">Tu {noun} no lleva ningún ingrediente</p>
-            <p className="mk-ask-text">
-              {kind === "pizza" ? "Solo tiene la masa con salsa y queso." : "Solo lleva el pan y la base."} Agrega al menos uno o pídela así si la quieres sencilla.
-            </p>
+            <p className="mk-ask-title">{tx.emptyAskTitle(kind)}</p>
+            <p className="mk-ask-text">{tx.emptyAskText(kind)}</p>
             <div className="pb-actions">
               <button
                 type="button"
@@ -426,10 +427,10 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
                   first?.focus({ preventScroll: true });
                 }}
               >
-                Elegir ingredientes
+                {tx.chooseIngredients}
               </button>
               <button type="button" className="pb-btn" onClick={() => addToOrder(true)}>
-                Pedirla así
+                {tx.orderAsIs}
               </button>
             </div>
           </div>
@@ -437,13 +438,13 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           <div className="pb-actions">
             {cart.enabled && line ? (
               <button type="button" className={`pb-btn is-main${added ? " is-done" : ""}`} onClick={() => addToOrder()} disabled={added}>
-                {added ? "Agregada ✓" : "Agregar al pedido"}
+                {added ? tx.addedCheck : tx.addToOrder}
               </button>
             ) : null}
             {picks.length > 0 ? (
               <>
                 <button type="button" className="pb-btn" onClick={() => removeOne(picks[picks.length - 1].id, picks[picks.length - 1].uid)}>
-                  Quitar el último
+                  {tx.removeLastOne}
                 </button>
                 <button
                   type="button"
@@ -452,10 +453,10 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
                     setPicks([]);
                     setAdded(false);
                     setDelta(null);
-                    setCaption(`${kind === "pizza" ? "Pizza" : "Hamburguesa"} sin ingredientes extra`);
+                    setCaption(tx.plainMaker(kind));
                   }}
                 >
-                  Vaciar
+                  {tx.emptyIt}
                 </button>
               </>
             ) : null}
@@ -464,9 +465,9 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
 
         {added && cart.enabled ? (
           <p className="pb-note" role="status">
-            ¡{kind === "pizza" ? "Pizza" : "Hamburguesa"} agregada a tu pedido!{" "}
+            {tx.makerAdded(kind)}{" "}
             <button type="button" className="pb-link" onClick={cart.open}>
-              Ver mi pedido
+              {tx.seeMyOrder}
             </button>
           </p>
         ) : null}
