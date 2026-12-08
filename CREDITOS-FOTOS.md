@@ -82,5 +82,7 @@ Fotos de Wikimedia Commons y de Open Food Facts, recortadas y sin fondo. Las de 
 | seed-ruavieja-v1.webp | Ruavieja | https://world.openfoodfacts.org/product/8412006106037 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
 | seed-moet-v1.webp | Moët & Chandon | https://world.openfoodfacts.org/product/3185370001233 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
 | seed-freixenet-v1.webp | Freixenet | https://world.openfoodfacts.org/product/8410036800468 | Colaboradores de Open Food Facts | CC BY-SA 3.0 |
+| seed-glenlivet-18-v1.webp | The Glenlivet 18 años (lote 11) | https://commons.wikimedia.org/wiki/File:The_Glenlivet_12,_15_and_18.jpg | CCFoodTravel.com | CC BY 2.0 |
+| seed-don-ramon-v1.webp | Don Ramón (lote 11) | https://commons.wikimedia.org/wiki/File:Butelka_tequili_Casa_Don_Ramon_przy_zbiorniku_wodnym.jpg | Jakub Sutuła | CC BY-SA 4.0 |
 
 Lo mejor es reemplazarlas por fotos de las botellas reales del local. Se cambian desde el panel, en la ficha de cada producto.

@@ -611,12 +611,19 @@ const BATCH_10_PHOTOS: { file: string; ml: number; names: string[] }[] = [
   { file: "seed-freixenet-v1.webp", ml: 750, names: ["Freixenet"] },
 ];
 
-function addBatch10(store: Store): void {
+/** Lote 11: dos fotos más de botellas, de una segunda búsqueda. Fuentes en CREDITOS-FOTOS.md. */
+const BATCH_11_PHOTOS: { file: string; ml: number; names: string[] }[] = [
+  { file: "seed-glenlivet-18-v1.webp", ml: 700, names: ["The Glenlivet 18 años"] },
+  { file: "seed-don-ramon-v1.webp", ml: 750, names: ["Don Ramón"] },
+];
+
+/** Pone fotos de botella de fábrica (lotes 10 y 11): solo a las botellas que no tienen foto. */
+function addBottlePhotos(store: Store, photos: { file: string; ml: number; names: string[] }[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const from = path.join(process.cwd(), "public", "semillas");
   const bottleSections = new Set(store.sections.filter((x) => x.kind === "bottle").map((x) => x.name));
-  for (const r of BATCH_10_PHOTOS) {
+  for (const r of photos) {
     try {
       const target = path.join(imagesDir(), r.file);
       if (!fs.existsSync(target)) fs.copyFileSync(path.join(from, r.file), target);
@@ -633,7 +640,7 @@ function addBatch10(store: Store): void {
       store.library.push({ id, name: r.names[0], volumeMl: r.ml, image: r.file });
     }
   }
-  store.batches = [...(store.batches ?? []), "10"];
+  store.batches = [...(store.batches ?? []), batch];
 }
 
 /** Agrega los rones de fábrica (biblioteca de fotos + botellas en "Rones") una sola vez. */
@@ -797,7 +804,8 @@ function seed(): Store {
   addBatch7(fresh);
   addBatch8(fresh);
   addBatch9(fresh);
-  addBatch10(fresh);
+  addBottlePhotos(fresh, BATCH_10_PHOTOS, "10");
+  addBottlePhotos(fresh, BATCH_11_PHOTOS, "11");
   return fresh;
 }
 
@@ -935,7 +943,12 @@ export function readStore(): Store {
   }
   // Lote 10: fotos reales de las botellas que no tenían foto, una sola vez
   if (!store.batches?.includes("10")) {
-    addBatch10(store);
+    addBottlePhotos(store, BATCH_10_PHOTOS, "10");
+    writeStore(store);
+  }
+  // Lote 11: dos fotos más de botellas, una sola vez
+  if (!store.batches?.includes("11")) {
+    addBottlePhotos(store, BATCH_11_PHOTOS, "11");
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

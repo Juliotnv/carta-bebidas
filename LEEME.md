@@ -184,15 +184,16 @@ Panel → Secciones → tipo "Arma tu picada (ingredientes)". Cada ingrediente l
 - Para cambiar una foto, ve al panel, abre la ficha del cóctel y sube la tuya.
 - Martini, Clover Club, Gin Tonic rosado y Margarita tienen foto nueva (v3). Las anteriores tenían trozos que faltaban; se cambian solas al abrir la carta.
 
-## Fotos reales de las botellas (lote 10)
+## Fotos reales de las botellas (lotes 10 y 11)
 - 26 botellas tienen foto real recortada y sin fondo (Wikimedia Commons y Open Food Facts, con licencia libre).
 - Solo se ponen en las botellas que no tenían foto, así que no se pisa una foto que haya puesto el dueño. También quedan en la biblioteca de fotos del panel.
 - Autores y licencias: CREDITOS-FOTOS.md.
+- Lote 11: una segunda búsqueda agregó The Glenlivet 18 años y Don Ramón (28 botellas con foto en total).
 - Estas botellas siguen con el dibujo genérico, porque no hay foto libre y completa. Lo mejor es sacarles una foto en el local y subirla desde el panel:
-  - Whiskies: The Glen Silver's, Chivas Regal 18 y 25, The Glenlivet 18, Buchanan's 18.
+  - Whiskies: The Glen Silver's, Chivas Regal 18 y 25, Buchanan's 18.
   - Rones: Havana Club 3 Años, Cuban Smoky, Cuban Spiced, Selección de Maestros, 15 Años y Unión; Cubay, Cubay Extra Viejo y Cubay 1870; Santiago de Cuba 20 Años y 500; Santísima Trinidad, Eminente, Pacto Navío, Barceló Imperial.
   - Vodkas: Krova y Cîroc.
-  - Tequilas: Tres Sombreros, Don Ramón, Don Ramón Punta de Diamante, Tequila Gila.
+  - Tequilas: Tres Sombreros, Don Ramón Punta de Diamante, Tequila Gila.
   - Cerveza Cristal.
 
 ## Versión móvil revisada
