@@ -231,6 +231,9 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - **Lote 13, más whiskies con su caja:** Johnnie Walker Black Label (la misma foto para la de 750 ml y la de litro), el Chivas Regal 12 de 4,5 L con su balancín, Crown Royal con su bolsa y Jameson. Reemplazan la foto de fábrica anterior; una foto que el dueño haya subido no se toca.
 - **La sección Whiskies queda ordenada por tipo y, dentro de cada tipo, por nombre:** primero los escoceses blended, luego los single malt, el irlandés, el americano y el canadiense. Se ordena una sola vez al actualizar; después el orden se puede seguir cambiando a mano con las flechas de cada botella en el panel.
 
+## Más whiskies con su caja (versión 1.5.5)
+- **Lote 14:** Ballantine's, Buchanan's Master, Chivas Regal 12 (la de 375 ml y la de 750 ml; el de 4,5 L sigue con su balancín), Johnnie Walker Blue Label y Gold Label Reserve, The Glenlivet 12, 15 y 18, Jameson Black Barrel y Jack Daniel's llevan su foto con la caja, sin fondo. Reemplazan la foto de fábrica anterior; una foto que el dueño haya subido no se toca.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

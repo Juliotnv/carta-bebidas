@@ -658,6 +658,35 @@ const BATCH_13_PHOTOS: BottlePhoto[] = [
   { file: "seed-jameson-caja-v1.webp", ml: 700, names: ["Jameson"], replaces: ["seed-jameson-v1.webp"] },
 ];
 
+/** Lote 14: el resto de los whiskies con su caja. El Chivas 12 va en la de 375 ml y la de 750 ml, no en la de 4,5 L. */
+const BATCH_14_PHOTOS: BottlePhoto[] = [
+  { file: "seed-ballantines-caja-v1.webp", ml: 700, names: ["Ballantine's"], replaces: ["seed-ballantines-v1.webp"] },
+  { file: "seed-buchanans-master-caja-v1.webp", ml: 1000, names: ["Buchanan's Master"], replaces: ["seed-buchanans-master.webp"] },
+  {
+    file: "seed-chivas-12-caja-v1.webp",
+    ml: 750,
+    names: ["Chivas Regal 12", "Chivas Regal 12 años"],
+    replaces: ["seed-chivas-12-375.webp", "seed-chivas-12-750.webp"],
+  },
+  {
+    file: "seed-jw-blue-caja-v1.webp",
+    ml: 750,
+    names: ["Johnnie Walker Blue Label"],
+    replaces: ["seed-johnnie-walker-blue-label-v4.webp"],
+  },
+  { file: "seed-jw-gold-caja-v1.webp", ml: 750, names: ["Johnnie Walker Gold Label Reserve"], replaces: ["seed-jw-gold-v1.webp"] },
+  { file: "seed-glenlivet-12-caja-v1.webp", ml: 700, names: ["The Glenlivet 12 años"], replaces: ["seed-glenlivet-12.webp"] },
+  { file: "seed-glenlivet-15-caja-v1.webp", ml: 700, names: ["The Glenlivet 15 años"], replaces: ["seed-glenlivet-15-v1.webp"] },
+  { file: "seed-glenlivet-18-caja-v1.webp", ml: 700, names: ["The Glenlivet 18 años"], replaces: ["seed-glenlivet-18-v1.webp"] },
+  {
+    file: "seed-jameson-black-barrel-caja-v1.webp",
+    ml: 700,
+    names: ["Jameson Black Barrel"],
+    replaces: ["seed-jameson-black-barrel-v1.webp"],
+  },
+  { file: "seed-jack-daniels-caja-v1.webp", ml: 700, names: ["Jack Daniel's"], replaces: ["seed-jack-daniels-v1.webp"] },
+];
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -703,7 +732,7 @@ function sortByWhiskyType(store: Store, section: string): void {
 
 type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
 
-/** Pone fotos de botella de fábrica (lotes 10, 11 y 12): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
+/** Pone fotos de botella de fábrica (lotes 10 a 14): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
 function addBottlePhotos(store: Store, photos: BottlePhoto[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -894,6 +923,7 @@ function seed(): Store {
   addBottlePhotos(fresh, BATCH_11_PHOTOS, "11");
   addBatch12(fresh);
   addBatch13(fresh);
+  addBottlePhotos(fresh, BATCH_14_PHOTOS, "14");
   return fresh;
 }
 
@@ -1047,6 +1077,11 @@ export function readStore(): Store {
   // Lote 13: más whiskies con caja y la sección de whiskies ordenada por tipo y nombre, una sola vez
   if (!store.batches?.includes("13")) {
     addBatch13(store);
+    writeStore(store);
+  }
+  // Lote 14: el resto de los whiskies con su caja, una sola vez
+  if (!store.batches?.includes("14")) {
+    addBottlePhotos(store, BATCH_14_PHOTOS, "14");
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

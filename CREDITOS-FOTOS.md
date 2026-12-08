@@ -112,3 +112,20 @@ Igual que el lote 12: fotos de producto de cada marca que mandó el dueño del b
 | seed-chivas-12-45l-caja-v1.webp | Chivas Regal 12 años 4,5 L (balancín) |
 | seed-crown-royal-caja-v1.webp | Crown Royal |
 | seed-jameson-caja-v1.webp | Jameson |
+
+## El resto de los whiskies con su caja (lote 14)
+
+Igual que los lotes 12 y 13: fotos de producto de cada marca que mandó el dueño del bar, recortadas con su caja y sin fondo. No tienen licencia libre. La del Chivas Regal 12 trae la marca de agua de la tienda que la publicó (sanhruou.com), que se dejó como está.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-ballantines-caja-v1.webp | Ballantine's |
+| seed-buchanans-master-caja-v1.webp | Buchanan's Master |
+| seed-chivas-12-caja-v1.webp | Chivas Regal 12 (375 ml y 750 ml) |
+| seed-jw-blue-caja-v1.webp | Johnnie Walker Blue Label |
+| seed-jw-gold-caja-v1.webp | Johnnie Walker Gold Label Reserve |
+| seed-glenlivet-12-caja-v1.webp | The Glenlivet 12 años |
+| seed-glenlivet-15-caja-v1.webp | The Glenlivet 15 años |
+| seed-glenlivet-18-caja-v1.webp | The Glenlivet 18 años |
+| seed-jameson-black-barrel-caja-v1.webp | Jameson Black Barrel |
+| seed-jack-daniels-caja-v1.webp | Jack Daniel's |
