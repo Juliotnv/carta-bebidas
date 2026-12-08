@@ -237,6 +237,10 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 ## Buchanan's Deluxe 12 con su caja (versión 1.5.6)
 - **Lote 15:** Buchanan's Deluxe 12 lleva su foto con la caja, sin fondo. La captura traía un botón encima de la esquina de la botella; esa esquina se rehízo con el otro lado de la botella (es simétrica).
 
+## Los rones con su foto (versión 1.5.7)
+- **Lote 16:** 15 rones que no tenían foto ahora la tienen, sin fondo: Havana Club 3 Años, Cuban Smoky, Cuban Spiced, Selección de Maestros, 15 Años y Unión; Cubay, Cubay Extra Viejo y Cubay 1870; Santiago de Cuba 20 Años y 500; Santísima Trinidad, Eminente, Pacto Navío y Barceló Imperial. Unión, los Cubay de estuche, el Santiago 500 y la Santísima Trinidad van con su caja.
+- Las fotos que el dueño haya subido a mano no se tocan.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

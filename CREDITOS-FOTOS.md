@@ -137,3 +137,25 @@ Foto de producto de la marca que mandó el dueño del bar, recortada con su caja
 | Archivo (public/semillas/) | Botella |
 |---|---|
 | seed-buchanans-deluxe-12-caja-v1.webp | Buchanan's Deluxe 12 |
+
+## Rones (lote 16)
+
+Fotos de producto de cada marca que mandó el dueño del bar, recortadas sin fondo (algunas con su caja o estuche). No tienen licencia libre. Dos capturas tenían encima el botón del buscador de imágenes: en la de Havana Club Unión se rehízo la esquina de la caja que tapaba; en la de Cubay Extra Viejo se quitó el pie de foto donde estaba. En la de Cubay se quitó la franja oscura de arriba.
+
+| Archivo (public/semillas/) | Botella |
+|---|---|
+| seed-havana-club-3-anos-v1.webp | Havana Club 3 Años |
+| seed-havana-club-cuban-smoky-v1.webp | Havana Club Cuban Smoky |
+| seed-havana-club-cuban-spiced-v1.webp | Havana Club Cuban Spiced |
+| seed-havana-club-seleccion-maestros-v1.webp | Havana Club Selección de Maestros |
+| seed-havana-club-15-anos-v1.webp | Havana Club 15 Años |
+| seed-havana-club-union-caja-v1.webp | Havana Club Unión |
+| seed-cubay-v1.webp | Cubay |
+| seed-cubay-extra-viejo-caja-v1.webp | Cubay Extra Viejo |
+| seed-cubay-1870-caja-v1.webp | Cubay 1870 Extra Añejo |
+| seed-santiago-de-cuba-20-v1.webp | Santiago de Cuba Extra Añejo 20 Años |
+| seed-santiago-de-cuba-500-caja-v1.webp | Santiago de Cuba 500 |
+| seed-santisima-trinidad-caja-v1.webp | Santísima Trinidad |
+| seed-eminente-v1.webp | Ron Eminente |
+| seed-pacto-navio-v1.webp | Pacto Navío |
+| seed-barcelo-imperial-v1.webp | Barceló Imperial |

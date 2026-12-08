@@ -697,6 +697,29 @@ const BATCH_15_PHOTOS: BottlePhoto[] = [
   },
 ];
 
+/** Lote 16: fotos de los rones que mandó el dueño (los que no tenían foto). Algunos van con su caja o estuche. */
+const BATCH_16_PHOTOS: BottlePhoto[] = [
+  { file: "seed-havana-club-3-anos-v1.webp", ml: 700, names: ["Havana Club 3 Años", "Havana Club Añejo 3 Años"] },
+  { file: "seed-havana-club-cuban-smoky-v1.webp", ml: 700, names: ["Havana Club Cuban Smoky"] },
+  { file: "seed-havana-club-cuban-spiced-v1.webp", ml: 700, names: ["Havana Club Cuban Spiced"] },
+  { file: "seed-havana-club-seleccion-maestros-v1.webp", ml: 700, names: ["Havana Club Selección de Maestros"] },
+  { file: "seed-havana-club-15-anos-v1.webp", ml: 700, names: ["Havana Club 15 Años", "Havana Club Gran Reserva 15 Años"] },
+  { file: "seed-havana-club-union-caja-v1.webp", ml: 700, names: ["Havana Club Unión"] },
+  { file: "seed-cubay-v1.webp", ml: 700, names: ["Cubay", "Ron Cubay", "Cubay Añejo Suave"] },
+  { file: "seed-cubay-extra-viejo-caja-v1.webp", ml: 700, names: ["Cubay Extra Viejo"] },
+  { file: "seed-cubay-1870-caja-v1.webp", ml: 700, names: ["Cubay 1870 Extra Añejo", "Cubay 1870"] },
+  {
+    file: "seed-santiago-de-cuba-20-v1.webp",
+    ml: 700,
+    names: ["Santiago de Cuba Extra Añejo 20 Años", "Santiago de Cuba 20 Años"],
+  },
+  { file: "seed-santiago-de-cuba-500-caja-v1.webp", ml: 700, names: ["Santiago de Cuba 500"] },
+  { file: "seed-santisima-trinidad-caja-v1.webp", ml: 700, names: ["Santísima Trinidad", "Santísima Trinidad 15 Años"] },
+  { file: "seed-eminente-v1.webp", ml: 700, names: ["Ron Eminente", "Eminente"] },
+  { file: "seed-pacto-navio-v1.webp", ml: 700, names: ["Pacto Navío"] },
+  { file: "seed-barcelo-imperial-v1.webp", ml: 700, names: ["Barceló Imperial"] },
+];
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -742,7 +765,7 @@ function sortByWhiskyType(store: Store, section: string): void {
 
 type BottlePhoto = { file: string; ml: number; names: string[]; replaces?: string[] };
 
-/** Pone fotos de botella de fábrica (lotes 10 a 15): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
+/** Pone fotos de botella de fábrica (lotes 10 a 16): solo a las botellas sin foto o con la foto de fábrica que se reemplaza. */
 function addBottlePhotos(store: Store, photos: BottlePhoto[], batch: string): void {
   const norm = (t: string) =>
     t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -935,6 +958,7 @@ function seed(): Store {
   addBatch13(fresh);
   addBottlePhotos(fresh, BATCH_14_PHOTOS, "14");
   addBottlePhotos(fresh, BATCH_15_PHOTOS, "15");
+  addBottlePhotos(fresh, BATCH_16_PHOTOS, "16");
   return fresh;
 }
 
@@ -1098,6 +1122,11 @@ export function readStore(): Store {
   // Lote 15: Buchanan's Deluxe 12 con su caja, una sola vez
   if (!store.batches?.includes("15")) {
     addBottlePhotos(store, BATCH_15_PHOTOS, "15");
+    writeStore(store);
+  }
+  // Lote 16: fotos de los rones, una sola vez
+  if (!store.batches?.includes("16")) {
+    addBottlePhotos(store, BATCH_16_PHOTOS, "16");
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había
