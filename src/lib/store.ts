@@ -142,7 +142,9 @@ function addBatch4(store: Store): void {
   store.batches = [...(store.batches ?? []), "4"];
 }
 
-/** Lote 5: cócteles con foto y botellas recortadas de las fotos del dueño (sin precio: se ponen en el panel). */
+/**
+ * Lote 5: cócteles con foto y botellas recortadas de las fotos del dueño (sin precio: se ponen en el panel).
+ * Las fotos de los cócteles van por la v4 (lote 20): al leer la carta, las versiones anteriores pasan a esta. */
 const BATCH_5_BOTTLES: { file: string; name: string; section: string; volumeMl: number; desc: string }[] = [
   { file: "seed-frangelico-v2.webp", name: "Frangelico", section: "Licores", volumeMl: 700, desc: "Licor de avellana italiano. 20% alc." },
   { file: "seed-disaronno-v2.webp", name: "Disaronno Originale", section: "Licores", volumeMl: 700, desc: "Licor italiano de amaretto. 28% alc." },
@@ -150,11 +152,11 @@ const BATCH_5_BOTTLES: { file: string; name: string; section: string; volumeMl: 
   { file: "seed-crown-royal-v2.webp", name: "Crown Royal", section: "Whiskies", volumeMl: 750, desc: "Whisky canadiense blended. 40% alc." },
 ];
 const BATCH_5_COCKTAILS: { file: string; name: string; glass: string; ing: string[]; desc: string }[] = [
-  { file: "seed-coc-martini-v3.webp", name: "Martini Seco", glass: "Copa martini", ing: ["Ginebra", "Vermut seco", "Aceitunas"], desc: "Clásico, seco y elegante." },
-  { file: "seed-coc-clover-club-v3.webp", name: "Clover Club", glass: "Copa coupé", ing: ["Ginebra", "Limón", "Jarabe de frambuesa", "Clara de huevo"], desc: "Suave, frutal y con espuma." },
+  { file: "seed-coc-martini-v4.webp", name: "Martini Seco", glass: "Copa martini", ing: ["Ginebra", "Vermut seco", "Aceitunas"], desc: "Clásico, seco y elegante." },
+  { file: "seed-coc-clover-club-v4.webp", name: "Clover Club", glass: "Copa coupé", ing: ["Ginebra", "Limón", "Jarabe de frambuesa", "Clara de huevo"], desc: "Suave, frutal y con espuma." },
   { file: "seed-coc-gin-ginger-ale-v2.webp", name: "Gin con Ginger Ale", glass: "Vaso alto", ing: ["Ginebra", "Ginger ale", "Lima", "Hielo"], desc: "Fresco, ligero y cítrico." },
-  { file: "seed-coc-gin-tonic-rosado-v3.webp", name: "Gin Tonic Rosado", glass: "Copa balón", ing: ["Ginebra rosada", "Tónica", "Frutos rojos", "Manzana", "Hielo"], desc: "Frutal y burbujeante." },
-  { file: "seed-coc-margarita-v3.webp", name: "Margarita", glass: "Copa margarita", ing: ["Tequila", "Triple sec", "Limón", "Sal en el borde", "Hielo"], desc: "El clásico con borde de sal." },
+  { file: "seed-coc-gin-tonic-rosado-v4.webp", name: "Gin Tonic Rosado", glass: "Copa balón", ing: ["Ginebra rosada", "Tónica", "Frutos rojos", "Manzana", "Hielo"], desc: "Frutal y burbujeante." },
+  { file: "seed-coc-margarita-v4.webp", name: "Margarita", glass: "Copa margarita", ing: ["Tequila", "Triple sec", "Limón", "Sal en el borde", "Hielo"], desc: "El clásico con borde de sal." },
 ];
 
 function addBatch5(store: Store): void {
@@ -982,6 +984,143 @@ function addBatch19(store: Store): void {
   addBottlePhotos(store, BATCH_19_PHOTOS, "19");
 }
 
+/**
+ * Lote 20: fotos que mandó el dueño, sin fondo.
+ * - Vodkas: Krova, Belvedere (reemplaza la foto de fábrica anterior) y Cîroc con sus seis sabores,
+ *   que se agregan detrás del Cîroc con su mismo precio y tamaño.
+ * - Cócteles: fotos nuevas. Reemplazan solo las de fábrica («seed-coc-…»), nunca una que subió el dueño.
+ *   Todas las micheladas llevan la misma foto, y todas las cheladas otra.
+ * - Sale «Gin con Ginger Ale»: en su lugar queda el «Gin Tonic» con la foto nueva.
+ * - Salen «Margarita Original» y «Pezón Resbaladizo».
+ */
+const CIROC_FLAVORS: { file: string; name: string; desc: string }[] = [
+  { file: "seed-ciroc-apple-v1.webp", name: "Cîroc Apple", desc: "Vodka francés de uva con sabor a manzana verde." },
+  { file: "seed-ciroc-red-berry-v1.webp", name: "Cîroc Red Berry", desc: "Vodka francés de uva con sabor a frutos rojos." },
+  { file: "seed-ciroc-mango-v1.webp", name: "Cîroc Mango", desc: "Vodka francés de uva con sabor a mango." },
+  { file: "seed-ciroc-pineapple-v1.webp", name: "Cîroc Pineapple", desc: "Vodka francés de uva con sabor a piña." },
+  { file: "seed-ciroc-peach-v1.webp", name: "Cîroc Peach", desc: "Vodka francés de uva con sabor a melocotón." },
+  { file: "seed-ciroc-coconut-v1.webp", name: "Cîroc Coconut", desc: "Vodka francés de uva con sabor a coco." },
+];
+const BATCH_20_BOTTLES: BottlePhoto[] = [
+  { file: "seed-vodka-krova-v1.webp", ml: 700, names: ["Vodka Krova", "Krova"] },
+  { file: "seed-belvedere-v2.webp", ml: 700, names: ["Belvedere"], replaces: ["seed-belvedere-v1.webp"] },
+  { file: "seed-ciroc-v1.webp", ml: 700, names: ["Cîroc", "Cîroc Snap Frost"] },
+  ...CIROC_FLAVORS.map((f) => ({ file: f.file, ml: 700, names: [f.name] })),
+];
+const GIN_TONIC_PHOTO = "seed-coc-gin-tonic-v2.webp";
+/** names: nombres exactos; prefix: todos los que empiezan así (las micheladas y las cheladas). */
+const BATCH_20_COCKTAILS: { file: string; names: string[]; prefix?: string }[] = [
+  { file: "seed-coc-martini-v4.webp", names: ["Martini Seco", "Dry Martini"] },
+  { file: "seed-coc-clover-club-v4.webp", names: ["Clover Club"] },
+  { file: GIN_TONIC_PHOTO, names: ["Gin Tonic"] },
+  { file: "seed-coc-gin-tonic-rosado-v4.webp", names: ["Gin Tonic Rosado"] },
+  { file: "seed-coc-margarita-v4.webp", names: ["Margarita"] },
+  { file: "seed-coc-daiquiri-v2.webp", names: ["Daiquirí"] },
+  { file: "seed-coc-mary-pickford-v2.webp", names: ["Mary Pickford"] },
+  { file: "seed-coc-cubanito-v2.webp", names: ["Cubanito"] },
+  { file: "seed-coc-cubata-v1.webp", names: ["Cubata"] },
+  { file: "seed-coc-ron-collins-v2.webp", names: ["Ron Collins"] },
+  { file: "seed-coc-pina-colada-v2.webp", names: ["Piña Colada"] },
+  { file: "seed-coc-whisky-sour-v2.webp", names: ["Whisky Sour"] },
+  { file: "seed-coc-amaretto-sour-v2.webp", names: ["Amaretto Sour"] },
+  { file: "seed-coc-tequila-sunrise-v2.webp", names: ["Tequila Sunrise"] },
+  { file: "seed-coc-sex-on-the-beach-v2.webp", names: ["Sex on the Beach"] },
+  { file: "seed-coc-screwdriver-v2.webp", names: ["Screwdriver", "Destornillador"] },
+  { file: "seed-coc-bloody-mary-v2.webp", names: ["Bloody Mary"] },
+  { file: "seed-coc-caipirinha-v2.webp", names: ["Caipirinha"] },
+  { file: "seed-coc-caipiroska-v2.webp", names: ["Caipiroska"] },
+  { file: "seed-coc-long-island-v2.webp", names: ["Long Island Iced Tea", "Long Island"] },
+  { file: "seed-coc-laguna-azul-v2.webp", names: ["Laguna Azul"] },
+  { file: "seed-coc-orgasmo-v2.webp", names: ["Orgasmo"] },
+  { file: "seed-coc-michelada-v2.webp", names: ["Michelada"], prefix: "michelada" },
+  { file: "seed-coc-chelada-v2.webp", names: ["Chelada"], prefix: "chelada" },
+];
+const BATCH_20_REMOVED = ["Margarita Original", "Pezón Resbaladizo"];
+
+function addBatch20(store: Store): void {
+  const norm = (t: string) =>
+    t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const from = path.join(process.cwd(), "public", "semillas");
+  const copy = (file: string): boolean => {
+    try {
+      const target = path.join(imagesDir(), file);
+      if (!fs.existsSync(target)) fs.copyFileSync(path.join(from, file), target);
+      return true;
+    } catch {
+      return false; // sin la foto, se sigue dibujando como antes
+    }
+  };
+  const cocktailSections = new Set(store.sections.filter((x) => x.kind === "cocktail").map((x) => x.name));
+  const isCocktail = (b: Bottle) => cocktailSections.has(b.category);
+  // Una foto de fábrica (o ninguna) se puede cambiar; las que subió el dueño no empiezan con «seed-»
+  const factory = (b: Bottle) => !b.image || b.image.startsWith("seed-coc-");
+
+  // Cîroc: los seis sabores, detrás del Cîroc y con su mismo precio y tamaño
+  const ciroc = store.bottles.find((b) => !isCocktail(b) && norm(b.name) === "ciroc");
+  const vodkas = ciroc?.category ?? store.sections.find((x) => x.kind === "bottle" && /^vodkas?$/.test(norm(x.name)))?.name;
+  if (vodkas) {
+    let at = ciroc ? store.bottles.indexOf(ciroc) + 1 : -1;
+    if (at < 0) {
+      store.bottles.forEach((b, i) => {
+        if (b.category === vodkas) at = i + 1;
+      });
+    }
+    if (at < 0) at = store.bottles.length;
+    for (const f of CIROC_FLAVORS) {
+      const found = store.bottles.find((b) => b.category === vodkas && norm(b.name) === norm(f.name));
+      if (found) {
+        at = store.bottles.indexOf(found) + 1;
+        continue;
+      }
+      store.bottles.splice(at++, 0, {
+        id: randomUUID(),
+        name: f.name,
+        category: vodkas,
+        volumeMl: ciroc?.volumeMl || 700,
+        format: ciroc?.format ?? "",
+        prices: { ...(ciroc?.prices ?? {}) },
+        ...(ciroc?.shots ? { shots: true, shotPrices: { ...(ciroc.shotPrices ?? {}) } } : {}),
+        image: null,
+        description: f.desc,
+        ingredients: "",
+        glass: "",
+        available: ciroc?.available ?? true,
+        demo: false,
+      });
+    }
+  }
+
+  // «Gin con Ginger Ale» sale y en su lugar queda el «Gin Tonic» (si no había, ese pasa a llamarse así)
+  const ginger = store.bottles.find((b) => isCocktail(b) && norm(b.name) === "gin con ginger ale");
+  const tonic = store.bottles.find((b) => isCocktail(b) && norm(b.name) === "gin tonic");
+  if (ginger && tonic) {
+    store.bottles.splice(store.bottles.indexOf(tonic), 1);
+    tonic.category = ginger.category;
+    store.bottles.splice(store.bottles.indexOf(ginger), 1, tonic);
+  } else if (ginger) {
+    ginger.name = "Gin Tonic";
+    ginger.glass = "Copa balón";
+    ginger.ingredients = ["Ginebra", "Agua tónica", "Lima", "Hielo"].join("\n");
+    ginger.description = "Ginebra con tónica, fresco y cítrico.";
+  }
+
+  // Fuera de la carta, como pidió el dueño
+  const removed = BATCH_20_REMOVED.map(norm);
+  store.bottles = store.bottles.filter((b) => !(isCocktail(b) && removed.includes(norm(b.name))));
+
+  for (const r of BATCH_20_COCKTAILS) {
+    const names = r.names.map(norm);
+    const targets = store.bottles.filter(
+      (b) => isCocktail(b) && factory(b) && (names.includes(norm(b.name)) || (!!r.prefix && norm(b.name).startsWith(r.prefix))),
+    );
+    if (targets.length === 0 || !copy(r.file)) continue;
+    for (const b of targets) b.image = r.file;
+  }
+
+  // Las fotos de las botellas (y a la biblioteca); esto marca el lote como hecho
+  addBottlePhotos(store, BATCH_20_BOTTLES, "20");
+}
+
 function addBatch13(store: Store): void {
   addBottlePhotos(store, BATCH_13_PHOTOS, "13");
   for (const sec of store.sections) {
@@ -1226,6 +1365,7 @@ function seed(): Store {
   addBottlePhotos(fresh, BATCH_17_PHOTOS, "17");
   addBatch18(fresh);
   addBatch19(fresh);
+  addBatch20(fresh);
   return fresh;
 }
 
@@ -1409,6 +1549,11 @@ export function readStore(): Store {
   // Lote 19: fotos de refrescos y aguas, el energizante pasa a «Tigon» y el agua chica, una sola vez
   if (!store.batches?.includes("19")) {
     addBatch19(store);
+    writeStore(store);
+  }
+  // Lote 20: fotos de vodkas y cócteles del dueño, los sabores de Cîroc y fuera tres cócteles, una sola vez
+  if (!store.batches?.includes("20")) {
+    addBatch20(store);
     writeStore(store);
   }
   // Primera vez con la marca: logo y nombre de fábrica si no había

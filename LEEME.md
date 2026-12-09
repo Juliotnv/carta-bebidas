@@ -269,6 +269,15 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - El panel de administración sigue en español.
 - **Carrito:** lo que el cliente deja en el carrito se guarda en su teléfono, pero si pasan **12 horas sin tocarlo** se vacía solo (al volver a abrir la carta, o aunque la página siga abierta). Cada vez que agrega, quita o cambia algo, las 12 horas empiezan de nuevo. El nombre y la dirección de entrega sí se siguen recordando.
 
+## Fotos de vodkas y cócteles (versión 1.5.11)
+- **Lote 20:** fotos sin fondo que mandó el dueño.
+- **Vodkas:** Vodka Krova y Belvedere (la nueva reemplaza la de antes). **Cîroc**: la foto de las siete botellas se separó y entran **los seis sabores** detrás del Cîroc: Apple, Red Berry, Mango, Pineapple, Peach y Coconut. Entran con el **mismo precio y tamaño que el Cîroc**; si algún sabor cuesta distinto, se cambia en el panel.
+- **Cócteles con foto nueva:** Martini Seco, Clover Club (sin la etiqueta), Gin Tonic, Gin Tonic Rosado, Margarita, Daiquirí, Mary Pickford, Cubanito, Cubata (ya no comparte la foto del Cuba Libre), Ron Collins, Piña Colada, Whisky Sour, Amaretto Sour, Tequila Sunrise, Sex on the Beach, Screwdriver, Bloody Mary, Caipirinha, Caipiroska, Long Island Iced Tea, Laguna Azul y Orgasmo.
+- **Micheladas y cheladas:** todas las micheladas llevan la misma foto, y todas las cheladas otra.
+- **Gin Tonic:** sale «Gin con Ginger Ale» y en su lugar queda el **Gin Tonic** (con su precio y la foto nueva); ya no hay dos.
+- **Salen de la carta** «Margarita Original» y «Pezón Resbaladizo».
+- Si el dueño ya les había puesto una foto a mano, esa se queda.
+
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).
 - Ya no hay barra flotante. Debajo van el resumen, el total y los botones «Agregar al pedido», «Quitar el último» y «Vaciar», igual que en la picada.

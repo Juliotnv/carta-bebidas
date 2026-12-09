@@ -236,3 +236,43 @@ Fotos de producto que mandó el dueño del bar, recortadas sin fondo. No tienen 
 | seed-agua-15l-v1.webp | Agua (Ciego Montero, 1,5 L) |
 | seed-agua-500-v1.webp | Agua chica (Ciego Montero, 500 ml) |
 | seed-agua-con-gas-v1.webp | Agua con gas (Cristal) |
+
+## Vodkas y cócteles (lote 20)
+
+Fotos que mandó el dueño del bar, recortadas sin fondo. No tienen licencia libre. La foto de los Cîroc traía las siete botellas juntas y se separó en una foto por botella. En el Clover Club se quitó la etiqueta (el icono de la captura); en el Gin Tonic y el Long Island, la parte del pie que tapaba un limón se rehízo con el otro lado del vaso (es simétrico). Donde se veía el fondo a través del vidrio, el vidrio se dejó gris translúcido.
+
+| Archivo (public/semillas/) | Producto |
+|---|---|
+| seed-vodka-krova-v1.webp | Vodka Krova |
+| seed-belvedere-v2.webp | Belvedere (reemplaza a seed-belvedere-v1) |
+| seed-ciroc-v1.webp | Cîroc (Snap Frost) |
+| seed-ciroc-apple-v1.webp | Cîroc Apple |
+| seed-ciroc-red-berry-v1.webp | Cîroc Red Berry |
+| seed-ciroc-mango-v1.webp | Cîroc Mango |
+| seed-ciroc-pineapple-v1.webp | Cîroc Pineapple |
+| seed-ciroc-peach-v1.webp | Cîroc Peach |
+| seed-ciroc-coconut-v1.webp | Cîroc Coconut |
+| seed-coc-martini-v4.webp | Martini Seco |
+| seed-coc-clover-club-v4.webp | Clover Club |
+| seed-coc-gin-tonic-v2.webp | Gin Tonic |
+| seed-coc-gin-tonic-rosado-v4.webp | Gin Tonic Rosado |
+| seed-coc-margarita-v4.webp | Margarita |
+| seed-coc-daiquiri-v2.webp | Daiquirí |
+| seed-coc-mary-pickford-v2.webp | Mary Pickford |
+| seed-coc-cubanito-v2.webp | Cubanito |
+| seed-coc-cubata-v1.webp | Cubata |
+| seed-coc-ron-collins-v2.webp | Ron Collins |
+| seed-coc-pina-colada-v2.webp | Piña Colada |
+| seed-coc-whisky-sour-v2.webp | Whisky Sour |
+| seed-coc-amaretto-sour-v2.webp | Amaretto Sour |
+| seed-coc-tequila-sunrise-v2.webp | Tequila Sunrise |
+| seed-coc-sex-on-the-beach-v2.webp | Sex on the Beach |
+| seed-coc-screwdriver-v2.webp | Screwdriver |
+| seed-coc-bloody-mary-v2.webp | Bloody Mary |
+| seed-coc-caipirinha-v2.webp | Caipirinha |
+| seed-coc-caipiroska-v2.webp | Caipiroska |
+| seed-coc-long-island-v2.webp | Long Island Iced Tea |
+| seed-coc-laguna-azul-v2.webp | Laguna Azul |
+| seed-coc-orgasmo-v2.webp | Orgasmo |
+| seed-coc-michelada-v2.webp | Todas las micheladas (Cristal y Lander) |
+| seed-coc-chelada-v2.webp | Todas las cheladas (Cristal y Lander) |
