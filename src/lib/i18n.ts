@@ -3,8 +3,8 @@
  * en la cookie `carta_idioma`. Sin elección, la carta sale en español.
  *
  * Se traducen los textos de la carta (botones, avisos, horario…) y los nombres de las secciones, vasos y
- * formatos que vienen de fábrica. Los nombres y descripciones de los productos los escribe el dueño y se
- * muestran tal cual. El mensaje del pedido por WhatsApp va siempre en español, porque lo lee el bar.
+ * formatos que vienen de fábrica. Los nombres, las descripciones y las recetas de los productos se traducen en
+ * `i18nCatalog.ts`. El mensaje del pedido por WhatsApp va siempre en español, porque lo lee el bar.
  */
 
 export const LANGS = ["es", "en", "fr", "de", "it", "ru"] as const;
@@ -1442,6 +1442,11 @@ export function formatLabel(format: string, lang: Lang): string {
   if (lang === "es" || !format) return format;
   const known = FORMATS.get(norm(format))?.[lang];
   if (known) return known;
+  const size = norm(format).match(/^(\d+(?:,\d+)?) (ml|l)$/);
+  if (size) {
+    const unit = size[2] === "l" ? (lang === "ru" ? "л" : "L") : lang === "ru" ? "мл" : "ml";
+    return `${lang === "en" ? size[1].replace(",", ".") : size[1]} ${unit}`;
+  }
   const m = norm(format).match(/^(\d[\d.]*) (unidad|unidades|porcion|porciones|lasca|lascas|caladas)$/);
   if (!m) return format;
   const digits = Number(m[1].replace(/\./g, ""));

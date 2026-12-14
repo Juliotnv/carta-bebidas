@@ -5,11 +5,12 @@ import type { PublicData } from "@/lib/types";
 import { daysLeft, shortDate, todayIn } from "@/lib/format";
 import { discountPercent, formatMoney, oldPriceList, priceList } from "@/lib/money";
 import { Detail } from "./Menu";
-import { useT } from "./I18n";
+import { productDescription, productName } from "@/lib/i18nCatalog";
+import { useI18n } from "./I18n";
 
 /** Franja de ofertas, resaltada arriba de la carta. Las ofertas vencidas desaparecen solas. */
 export function Offers({ settings, sections, bottles }: Pick<PublicData, "settings" | "sections" | "bottles">) {
-  const t = useT();
+  const { lang, t } = useI18n();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const names = new Set(sections.filter((x) => x.kind === "offer").map((x) => x.name));
   const today = todayIn(settings.hours.timezone);
@@ -40,7 +41,7 @@ export function Offers({ settings, sections, bottles }: Pick<PublicData, "settin
           const left = o.until ? daysLeft(o.until, today) : null;
           return (
             <li key={o.id} className="oferta-item">
-              <button type="button" className="oferta-card" onClick={() => setPickedId(o.id)} aria-label={t.offerAria(o.name)}>
+              <button type="button" className="oferta-card" onClick={() => setPickedId(o.id)} aria-label={t.offerAria(productName(o.name, lang))}>
                 {o.image ? (
                   <span className="oferta-photo">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -49,16 +50,16 @@ export function Offers({ settings, sections, bottles }: Pick<PublicData, "settin
                 ) : null}
                 <span className="oferta-badge">{pct > 0 ? `${t.offer} −${pct}%` : t.offer}</span>
                 <span className="oferta-body">
-                  <span className="oferta-name">{o.name}</span>
-                  {o.description ? <span className="oferta-desc">{o.description}</span> : null}
+                  <span className="oferta-name">{productName(o.name, lang)}</span>
+                  {o.description ? <span className="oferta-desc">{productDescription(o.description, lang)}</span> : null}
                   <span className="oferta-prices">
-                    <span className="oferta-now">{formatMoney(prices[0].cents, prices[0].currency)}</span>
-                    {old.length > 0 ? <s className="oferta-old">{formatMoney(old[0].cents, old[0].currency)}</s> : null}
+                    <span className="oferta-now">{formatMoney(prices[0].cents, prices[0].currency, lang)}</span>
+                    {old.length > 0 ? <s className="oferta-old">{formatMoney(old[0].cents, old[0].currency, lang)}</s> : null}
                   </span>
                   <span className="oferta-foot">
                     {o.until ? (
                       <span className={`oferta-until${left !== null && left <= 1 ? " is-hot" : ""}`}>
-                        {left === 0 ? t.lastDay : left === 1 ? t.endsTomorrow : t.until(shortDate(o.until))}
+                        {left === 0 ? t.lastDay : left === 1 ? t.endsTomorrow : t.until(shortDate(o.until, lang))}
                       </span>
                     ) : (
                       <span className="oferta-until">{t.limited}</span>

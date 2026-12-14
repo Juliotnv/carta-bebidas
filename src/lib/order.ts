@@ -2,6 +2,7 @@ import type { Bottle, Currency } from "./types";
 import { formatMl, isCocktail } from "./format";
 import { formatMoney, priceList, shotList } from "./money";
 import { dict, formatLabel, type Lang } from "./i18n";
+import { nameList, productName } from "./i18nCatalog";
 
 /** `key` es el id de la botella; si es por tragos termina en "~t". */
 export type CartLine = { key: string; bottle: Bottle; qty: number; shot: boolean; prices: Partial<Record<Currency, number>> };
@@ -111,12 +112,13 @@ export function makeLine(bottles: Bottle[], key: string, qty: number): CartLine 
 export function lineLabel(b: Bottle, shot = false, lang: Lang = "es"): string {
   if (lang !== "es") {
     const t = dict(lang);
-    const desc = b.description === "solo con la base" ? t.plainPizza : b.description === "sin ingredientes extra" ? t.plainExtras : b.description;
+    const desc = b.description === "solo con la base" ? t.plainPizza : b.description === "sin ingredientes extra" ? t.plainExtras : nameList(b.description, lang);
+    const name = productName(b.name, lang);
     if (isPlateKey(b.id)) return `${t.customPlate}: ${desc}`;
-    if (isMakerKey(b.id)) return `${t.customMaker(t.makerTitle(makerKindOf(b.id), b.format ? formatLabel(b.format, lang) : b.name))}: ${desc}`;
-    if (isCocktail(b)) return b.name;
-    if (shot) return t.shotOf(b.name);
-    return `${b.name} (${b.format ? `${formatLabel(b.format, lang)} · ` : ""}${formatMl(b.volumeMl)})`;
+    if (isMakerKey(b.id)) return `${t.customMaker(t.makerTitle(makerKindOf(b.id), b.format ? formatLabel(b.format, lang) : name))}: ${desc}`;
+    if (isCocktail(b)) return name;
+    if (shot) return t.shotOf(name);
+    return `${name} (${b.format ? `${formatLabel(b.format, lang)} · ` : ""}${formatMl(b.volumeMl, lang)})`;
   }
   if (isPlateKey(b.id)) return `Picada armada: ${b.description}`;
   if (isMakerKey(b.id)) return `${b.name} armada: ${b.description}`;

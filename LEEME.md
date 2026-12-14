@@ -265,7 +265,7 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 ## Idiomas con banderita y carrito que se vacía solo (versión 1.5.10)
 - **Elegir idioma:** en la cabecera de la carta hay una banderita. Al tocarla salen **Español** (bandera de Cuba), **English**, **Français**, **Deutsch**, **Italiano** y **Русский**. Se cambia al momento, sin recargar, y el teléfono lo recuerda para la próxima vez. Sin elegir nada, la carta sale en español.
 - Se traducen los botones, avisos, horario, carrito, reseñas, «Arma tu…», los nombres de las secciones de fábrica (Whiskies, Rones, Cervezas…), los vasos de los cócteles y los formatos (Lata, Pequeña, 4 unidades…).
-- **No se traducen** los nombres ni las descripciones de los productos, porque los escribe el dueño, ni las secciones con nombres inventados por el dueño. El **mensaje del pedido por WhatsApp va siempre en español**, porque lo lee el bar; el cliente ve el aviso «(en español)».
+- **No se traducen** las secciones con nombres inventados por el dueño (los nombres, recetas y descripciones de los productos sí, desde la versión 1.5.12). El **mensaje del pedido por WhatsApp va siempre en español**, porque lo lee el bar; el cliente ve el aviso «(en español)».
 - El panel de administración sigue en español.
 - **Carrito:** lo que el cliente deja en el carrito se guarda en su teléfono, pero si pasan **12 horas sin tocarlo** se vacía solo (al volver a abrir la carta, o aunque la página siga abierta). Cada vez que agrega, quita o cambia algo, las 12 horas empiezan de nuevo. El nombre y la dirección de entrega sí se siguen recordando.
 
@@ -277,6 +277,13 @@ Se revisaron todas las fichas en un teléfono normal (375 × 812) y en uno peque
 - **Gin Tonic:** sale «Gin con Ginger Ale» y en su lugar queda el **Gin Tonic** (con su precio y la foto nueva); ya no hay dos.
 - **Salen de la carta** «Margarita Original» y «Pezón Resbaladizo».
 - Si el dueño ya les había puesto una foto a mano, esa se queda.
+
+## La carta entera cambia de idioma (versión 1.5.12)
+- Al elegir idioma con la banderita, ahora también cambian **los nombres** de los cócteles, platos, ingredientes y bebidas comunes (Laguna Azul → Blue Lagoon, Martini Seco → Dry Martini), **las recetas**, **las descripciones** y **los precios**. Vale para la repisa, la ficha, las ofertas, «Arma tu…», el carrito y el buscador, que encuentra por el nombre en español y por el traducido.
+- **Precios:** se escriben con los separadores de cada idioma (2.000 CUP en español, 2,000 CUP en inglés, 2 000 CUP en francés y ruso). En inglés «2.000» se leía como 2 pesos. La moneda es siempre la que puso el dueño: no se convierte.
+- **Las marcas no se traducen** (Havana Club, Johnnie Walker…), pero sí lo que las acompaña: «12 años» → «12 Year Old».
+- El panel y los datos siguen en español, y el **pedido por WhatsApp también llega en español**, para que el bar lo entienda.
+- Las traducciones están en `src/lib/i18nCatalog.ts`. Si el dueño crea un producto o escribe una descripción que no está en esa lista, sale en español hasta que se agregue su fila.
 
 ## Arma tu pizza y hamburguesa, como la picada
 - Los ingredientes van a los lados de la pizza o la hamburguesa (hasta 10; el resto, debajo).

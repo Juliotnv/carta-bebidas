@@ -19,6 +19,7 @@ import {
 } from "@/lib/builderArt";
 import { useCart } from "./Cart";
 import { formatLabel } from "@/lib/i18n";
+import { productName } from "@/lib/i18nCatalog";
 import { useI18n } from "./I18n";
 import { IngredientArtFor } from "./IngredientThumb";
 
@@ -37,6 +38,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
   const cart = useCart();
   // `tx` son los textos en el idioma elegido (la `t` de más abajo es el tipo de ingrediente)
   const { lang, t: tx } = useI18n();
+  const nameOf = (b: Bottle) => productName(b.name, lang);
   const bases = items.filter((b) => b.role === "base");
   const extras = items.filter((b) => b.role !== "base");
   const [baseId, setBaseId] = useState(() => (bases[Math.min(1, bases.length - 1)] ?? bases[0])?.id ?? "");
@@ -65,7 +67,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
   function flashDelta(it: Bottle, sign: 1 | -1) {
     const p = priceList(it)[0];
     if (!p) return;
-    setDelta({ n: Date.now(), text: `${sign > 0 ? "+" : "−"}${formatMoney(p.cents, p.currency)}` });
+    setDelta({ n: Date.now(), text: `${sign > 0 ? "+" : "−"}${formatMoney(p.cents, p.currency, lang)}` });
   }
 
   function add(it: Bottle, from?: HTMLElement) {
@@ -75,7 +77,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     const extras = picks.length - new Set(picks.map((p) => p.id)).size;
     const full = n > 0 && (extras >= MAX_EXTRAS || picks.length >= MAX_MAKER);
     if (full || (kind === "pizza" && n >= MAX_SAME)) {
-      setCaption(full ? tx.tooLoaded(kind, it.name) : tx.alreadyTriple(it.name));
+      setCaption(full ? tx.tooLoaded(kind, nameOf(it)) : tx.alreadyTriple(nameOf(it)));
       if (kind === "pizza") {
         // Las piezas caen, rebotan en la pizza y se van: se ve que no caben
         const b = { n: Date.now(), id: it.id };
@@ -96,7 +98,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     setPicks((list) => [...list, { uid: u, id: it.id }]);
     setAdded(false);
     setEmptyAsk(false);
-    setCaption(n === 0 ? tx.xAdded(it.name) : n === 1 ? tx.extraOf(it.name) : tx.tripleOf(it.name));
+    setCaption(n === 0 ? tx.xAdded(nameOf(it)) : n === 1 ? tx.extraOf(nameOf(it)) : tx.tripleOf(nameOf(it)));
     flashDelta(it, 1);
   }
 
@@ -108,7 +110,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     });
     setAdded(false);
     if (it) {
-      setCaption(tx.xRemoved(it.name));
+      setCaption(tx.xRemoved(nameOf(it)));
       flashDelta(it, -1);
     }
   }
@@ -188,7 +190,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
   const summary = [...new Set(picks.map((p) => p.id))]
     .map((id) => {
       const n = count(id);
-      return `${n > 1 ? `${n} × ` : ""}${byId(id)?.name ?? ""}`;
+      return `${n > 1 ? `${n} × ` : ""}${productName(byId(id)?.name ?? "", lang)}`;
     })
     .join(" · ");
 
@@ -198,7 +200,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     return (
       <span key={it.id} className="mk-cell">
         {n > 0 ? (
-          <button type="button" className="mk-minus" onClick={() => removeOne(it.id)} aria-label={tx.removeOneOf(it.name)} title={tx.removeOne}>
+          <button type="button" className="mk-minus" onClick={() => removeOne(it.id)} aria-label={tx.removeOneOf(nameOf(it))} title={tx.removeOne}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 12h12" />
             </svg>
@@ -209,7 +211,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           className={`mk-token${n ? " is-on" : ""}${it.available ? "" : " is-out"}`}
           disabled={!it.available}
           onClick={(e) => add(it, e.currentTarget)}
-          aria-label={`${tx.addX(it.name)}${p ? `, ${formatMoney(p.cents, p.currency)}` : ""}${n ? `. ${tx.youHave(n)}` : ""}`}
+          aria-label={`${tx.addX(nameOf(it))}${p ? `, ${formatMoney(p.cents, p.currency, lang)}` : ""}${n ? `. ${tx.youHave(n)}` : ""}`}
         >
           <span className="mk-token-art">
             <IngredientArtFor item={it} kind={kind} />
@@ -219,8 +221,8 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
               </span>
             ) : null}
           </span>
-          <span className="mk-token-name">{it.name}</span>
-          <span className="mk-token-price">{!it.available ? tx.soldOut : p ? `+${formatMoney(p.cents, p.currency)}` : ""}</span>
+          <span className="mk-token-name">{nameOf(it)}</span>
+          <span className="mk-token-price">{!it.available ? tx.soldOut : p ? `+${formatMoney(p.cents, p.currency, lang)}` : ""}</span>
         </button>
       </span>
     );
@@ -245,11 +247,11 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
                 onClick={() => {
                   setBaseId(b.id);
                   setAdded(false);
-                  setCaption(tx.sizeCaption(kind, b.format ? formatLabel(b.format, lang) : b.name));
+                  setCaption(tx.sizeCaption(kind, b.format ? formatLabel(b.format, lang) : nameOf(b)));
                 }}
               >
-                <span>{b.format ? formatLabel(b.format, lang) : b.name}</span>
-                {p ? <small>{formatMoney(p.cents, p.currency)}</small> : null}
+                <span>{b.format ? formatLabel(b.format, lang) : nameOf(b)}</span>
+                {p ? <small>{formatMoney(p.cents, p.currency, lang)}</small> : null}
               </button>
             );
           })}
@@ -291,7 +293,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
                     key={`${u}-${i}`}
                     className={`mk-top is-tap${o ? " is-fly" : ""}`}
                     style={style}
-                    title={tx.removeX(it.name)}
+                    title={tx.removeX(nameOf(it))}
                     onClick={() => removeOne(it.id, u)}
                     dangerouslySetInnerHTML={{ __html: toppingSvg(t, s.seed) }}
                   />
@@ -393,13 +395,13 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           <p className="pb-list">{summary}</p>
         )}
         <p className="pb-count">
-          {tx.makerTitle(kind, base.format ? formatLabel(base.format, lang) : base.name)}
-          {basePrice ? ` · ${tx.basePrice(formatMoney(basePrice.cents, basePrice.currency))}` : ""}
+          {tx.makerTitle(kind, base.format ? formatLabel(base.format, lang) : nameOf(base))}
+          {basePrice ? ` · ${tx.basePrice(formatMoney(basePrice.cents, basePrice.currency, lang))}` : ""}
         </p>
         <p className="pb-total mk-total">
           {totals.length ? (
             <>
-              <span>{tx.total}</span> <strong>{totals.map((x) => formatMoney(x.cents, x.currency)).join(" · ")}</strong>
+              <span>{tx.total}</span> <strong>{totals.map((x) => formatMoney(x.cents, x.currency, lang)).join(" · ")}</strong>
             </>
           ) : (
             <span>{tx.noCommonCurrency}</span>

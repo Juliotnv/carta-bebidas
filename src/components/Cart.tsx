@@ -398,8 +398,8 @@ function CartDrawer({
                         <p className="cart-name">{lineLabel(l.bottle, l.shot, lang)}</p>
                         <p className="cart-sub">
                           {currency && unit != null
-                            ? `${formatMoney(unit, currency)} ${t.each}`
-                            : priceList(l).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}
+                            ? `${formatMoney(unit, currency, lang)} ${t.each}`
+                            : priceList(l).map((p) => formatMoney(p.cents, p.currency, lang)).join(" · ")}
                         </p>
                         <div className="cart-controls">
                           <Stepper value={l.qty} onChange={(n) => setQty(l.key, n)} label={t.qtyOf(lineLabel(l.bottle, l.shot, lang))} />
@@ -408,7 +408,7 @@ function CartDrawer({
                           </button>
                         </div>
                       </div>
-                      {currency && unit != null ? <p className="cart-line-total">{formatMoney(unit * l.qty, currency)}</p> : null}
+                      {currency && unit != null ? <p className="cart-line-total">{formatMoney(unit * l.qty, currency, lang)}</p> : null}
                     </li>
                   );
                 })}
@@ -426,7 +426,7 @@ function CartDrawer({
               {currency ? (
                 <p className="cart-total">
                   <span>{t.total}</span>
-                  <strong>{formatMoney(total, currency)}</strong>
+                  <strong>{formatMoney(total, currency, lang)}</strong>
                 </p>
               ) : (
                 <p className="cart-sub">{t.noCommonCurrencyCart}</p>

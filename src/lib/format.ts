@@ -1,11 +1,32 @@
-/** 1000 -> "1.000" (punto como separador de miles, como en la carta). */
-export function groupThousands(n: number): string {
+import type { Lang } from "./i18n";
+
+/** Separadores de miles y de decimales de cada idioma. */
+const SEPARATORS: Record<Lang, [thousands: string, decimals: string]> = {
+  es: [".", ","],
+  de: [".", ","],
+  it: [".", ","],
+  en: [",", "."],
+  fr: ["\u00a0", ","],
+  ru: ["\u00a0", ","],
+};
+
+/** 1000 -> "1.000" (punto como separador de miles, como en la carta); en inglés "1,000", en francés y ruso "1 000". */
+export function groupThousands(n: number, lang: Lang = "es"): string {
   const s = String(Math.round(n));
-  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, SEPARATORS[lang][0]);
 }
 
-export function formatMl(ml: number): string {
-  return `${groupThousands(ml)} ml`;
+/** La coma de los decimales, en el idioma elegido. */
+export const decimalMark = (lang: Lang = "es") => SEPARATORS[lang][1];
+
+/** Un número ya escrito en español ("2.000", "16,5") con los separadores de otro idioma. */
+export function localNumber(text: string, lang: Lang): string {
+  const [thousands, decimals] = SEPARATORS[lang];
+  return text.replace(/[.,]/g, (c, i: number) => (c === "," ? decimals : /^\d{3}(?!\d)/.test(text.slice(i + 1)) ? thousands : c));
+}
+
+export function formatMl(ml: number, lang: Lang = "es"): string {
+  return `${groupThousands(ml, lang)} ${lang === "ru" ? "мл" : "ml"}`;
 }
 
 /** Devuelve el precio partido: número y moneda, por ejemplo ["1.200", "CUP"]. */
@@ -67,7 +88,10 @@ export function daysLeft(until: string, today: string): number {
 }
 
 /** 2026-11-30 → 30/11 */
-export function shortDate(iso: string): string {
+export function shortDate(iso: string, lang: Lang = "es"): string {
   const [, m, d] = iso.split("-");
-  return `${d}/${m}`;
+  // En inglés, con el mes en letras: 05/04 se puede leer al revés
+  if (lang === "en") return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(m) - 1]} ${Number(d)}`;
+  if (lang === "de") return `${d}.${m}.`;
+  return lang === "ru" ? `${d}.${m}` : `${d}/${m}`;
 }

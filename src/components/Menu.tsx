@@ -7,6 +7,7 @@ import { bottleScale, daysLeft, formatMl, isCocktail, shortDate, slug } from "@/
 import { discountPercent, formatMoney, oldPriceList, priceList, shotList } from "@/lib/money";
 import { lineKey } from "@/lib/order";
 import { formatLabel, glassLabel, ownerText, sectionLabel } from "@/lib/i18n";
+import { ingredientName, productDescription, productName } from "@/lib/i18nCatalog";
 import { useI18n } from "./I18n";
 import { Stepper, useCart } from "./Cart";
 import { BottlePicture } from "./BottlePicture";
@@ -172,7 +173,7 @@ function Row({
               type="button"
               className={`bar-bottle${bottle.available ? "" : " is-out"}`}
               onClick={() => onPick(bottle)}
-              aria-label={`${bottle.name}${isCocktail(bottle) ? "" : ", " + (bottle.format ? formatLabel(bottle.format, lang) + ", " : "") + formatMl(bottle.volumeMl)}. ${t.seePrice}`}
+              aria-label={`${productName(bottle.name, lang)}${isCocktail(bottle) ? "" : ", " + (bottle.format ? formatLabel(bottle.format, lang) + ", " : "") + formatMl(bottle.volumeMl, lang)}. ${t.seePrice}`}
             >
               <span className="bar-shot">
                 <BottlePicture bottle={bottle} kind={kindOf(bottle)} />
@@ -181,10 +182,10 @@ function Row({
                 <BottlePicture bottle={bottle} kind={kindOf(bottle)} />
               </span>
               <span className="bar-label">
-                <span className="bar-name">{bottle.name}</span>
+                <span className="bar-name">{productName(bottle.name, lang)}</span>
                 {prices.length > 0 ? (
                   <Ornament>
-                    <span className="bar-orn-price">{formatMoney(prices[0].cents, prices[0].currency)}</span>
+                    <span className="bar-orn-price">{formatMoney(prices[0].cents, prices[0].currency, lang)}</span>
                   </Ornament>
                 ) : null}
                 <span className="bar-meta">
@@ -193,10 +194,10 @@ function Row({
                   ) : (
                     <>
                       {bottle.format ? <span className="bar-format">{formatLabel(bottle.format, lang)} · </span> : null}
-                      {formatMl(bottle.volumeMl)}
+                      {formatMl(bottle.volumeMl, lang)}
                     </>
                   )}
-                  {prices.length > 1 ? ` · ${prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}` : ""}
+                  {prices.length > 1 ? ` · ${prices.slice(1).map((p) => formatMoney(p.cents, p.currency, lang)).join(" · ")}` : ""}
                 </span>
                 {!bottle.available ? <span className="bar-out">{t.soldOut}</span> : null}
               </span>
@@ -292,7 +293,7 @@ export function Detail({
         className={`bar-card${photoCard ? " is-photo" : ""}${isOffer ? " is-offer" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-label={t.priceOf(bottle.name)}
+        aria-label={t.priceOf(productName(bottle.name, lang))}
       >
         <button type="button" className="bar-close" data-close onClick={onClose} aria-label={t.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -306,7 +307,7 @@ export function Detail({
             <div className="bar-card-photo">
               {bottle.image ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={`/api/imagenes/${bottle.image}`} alt={bottle.name} draggable={false} />
+                <img src={`/api/imagenes/${bottle.image}`} alt={productName(bottle.name, lang)} draggable={false} />
               ) : (
                 <DishArt bottle={bottle} kind={kind} />
               )}
@@ -324,13 +325,13 @@ export function Detail({
             {sectionLabel(bottle.category, lang)}
             {total > 1 ? ` · ${t.ofN(index + 1, total)}` : ""}
           </p>
-          <h2 className="bar-card-name">{bottle.name}</h2>
+          <h2 className="bar-card-name">{productName(bottle.name, lang)}</h2>
           <p className="bar-card-size">
             {isOffer
               ? bottle.until
                 ? left === 0
                   ? t.lastDay
-                  : t.validUntil(shortDate(bottle.until))
+                  : t.validUntil(shortDate(bottle.until, lang))
                 : t.specialOffer
               : isDish
                 ? formatLabel(bottle.format, lang) || t.dish
@@ -338,13 +339,13 @@ export function Detail({
                   ? bottle.glass
                     ? t.servedIn(glassLabel(bottle.glass, lang))
                     : t.cocktail
-                  : `${bottle.format ? `${formatLabel(bottle.format, lang)} · ` : ""}${formatMl(bottle.volumeMl)}`}
+                  : `${bottle.format ? `${formatLabel(bottle.format, lang)} · ` : ""}${formatMl(bottle.volumeMl, lang)}`}
           </p>
-          {bottle.description ? <p className="bar-card-desc">{bottle.description}</p> : null}
+          {bottle.description ? <p className="bar-card-desc">{productDescription(bottle.description, lang)}</p> : null}
           {isCocktail(bottle) && !isOffer && bottle.ingredients ? (
             <ul className="bar-ingredients" aria-label={t.ingredients}>
               {bottle.ingredients.split("\n").map((line, i) => (
-                <li key={i}>{line}</li>
+                <li key={i}>{ingredientName(line, lang)}</li>
               ))}
             </ul>
           ) : null}
@@ -371,7 +372,7 @@ export function Detail({
                   }}
                 >
                   <span>{o.label}</span>
-                  <small>{formatMoney(o.p.cents, o.p.currency)}</small>
+                  <small>{formatMoney(o.p.cents, o.p.currency, lang)}</small>
                 </button>
               ))}
             </div>
@@ -381,17 +382,17 @@ export function Detail({
           {prices.length > 0 ? (
             <>
               <p className={`bar-price${bottle.available ? "" : " is-out"}`}>
-                <span className="bar-price-num">{formatMoney(prices[0].cents, prices[0].currency).replace(/ [A-Z]{3}$/, "")}</span>
+                <span className="bar-price-num">{formatMoney(prices[0].cents, prices[0].currency, lang).replace(/ [A-Z]{3}$/, "")}</span>
                 <span className="bar-price-unit">{prices[0].currency}</span>
               </p>
               {oldPrices.length > 0 ? (
                 <p className="bar-price-old">
-                  {t.before} <s>{oldPrices.map((p) => formatMoney(p.cents, p.currency)).join("  ·  ")}</s>
+                  {t.before} <s>{oldPrices.map((p) => formatMoney(p.cents, p.currency, lang)).join("  ·  ")}</s>
                 </p>
               ) : null}
               {prices.length > 1 ? (
                 <p className="bar-price-alt">
-                  {prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join("  ·  ")}
+                  {prices.slice(1).map((p) => formatMoney(p.cents, p.currency, lang)).join("  ·  ")}
                 </p>
               ) : null}
             </>
@@ -466,7 +467,7 @@ function DishGrid({ dishes, onPick }: { dishes: Bottle[]; onPick: (b: Bottle) =>
         const prices = priceList(d);
         return (
           <li key={d.id}>
-            <button type="button" className={`dish-card${d.available ? "" : " is-out"}`} onClick={() => onPick(d)} aria-label={`${d.name}. ${t.seePrice}`}>
+            <button type="button" className={`dish-card${d.available ? "" : " is-out"}`} onClick={() => onPick(d)} aria-label={`${productName(d.name, lang)}. ${t.seePrice}`}>
               <span className="dish-photo">
                 {d.image ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -477,13 +478,13 @@ function DishGrid({ dishes, onPick }: { dishes: Bottle[]; onPick: (b: Bottle) =>
                 {!d.available ? <span className="dish-out">{t.soldOut}</span> : null}
               </span>
               <span className="dish-body">
-                <span className="dish-name">{d.name}</span>
+                <span className="dish-name">{productName(d.name, lang)}</span>
                 {d.format || d.glass ? <span className="dish-portion">{d.format ? formatLabel(d.format, lang) : glassLabel(d.glass, lang)}</span> : null}
-                {d.description ? <span className="dish-desc">{d.description}</span> : null}
+                {d.description ? <span className="dish-desc">{productDescription(d.description, lang)}</span> : null}
                 {prices.length > 0 ? (
                   <span className="dish-price">
-                    {formatMoney(prices[0].cents, prices[0].currency)}
-                    {prices.length > 1 ? <small>{prices.slice(1).map((p) => formatMoney(p.cents, p.currency)).join(" · ")}</small> : null}
+                    {formatMoney(prices[0].cents, prices[0].currency, lang)}
+                    {prices.length > 1 ? <small>{prices.slice(1).map((p) => formatMoney(p.cents, p.currency, lang)).join(" · ")}</small> : null}
                   </span>
                 ) : null}
               </span>
@@ -519,7 +520,7 @@ export function Menu({
   const searching = q.length > 0;
   const list = searching
     ? regular.filter((b) => !["build", "pizza", "burger"].includes(kindOf(b))).filter((b) =>
-        [b.name, b.description, b.category, b.ingredients, b.glass, b.format, sectionLabel(b.category, lang), glassLabel(b.glass, lang), formatLabel(b.format, lang)].some((x) => x.toLowerCase().includes(q)),
+        [b.name, b.description, b.category, b.ingredients, b.glass, b.format, sectionLabel(b.category, lang), glassLabel(b.glass, lang), formatLabel(b.format, lang), productName(b.name, lang), productDescription(b.description, lang), ...b.ingredients.split("\n").map((l) => ingredientName(l, lang))].some((x) => x.toLowerCase().includes(q)),
       )
     : regular.filter((b) => b.category === active);
   const pickedIndex = list.findIndex((b) => b.id === pickedId);

@@ -7,6 +7,7 @@ import { makeLine, MAX_PLATE, plateKey } from "@/lib/order";
 import { BOARD_SVG, ingredientKind, layoutPortion, piecesPerPortion, ZONES } from "@/lib/ingredientArt";
 import { useCart } from "./Cart";
 import { formatLabel } from "@/lib/i18n";
+import { productName } from "@/lib/i18nCatalog";
 import { useI18n } from "./I18n";
 import { IngredientBowl, IngredientDefs, IngredientPiece } from "./IngredientArt";
 
@@ -119,7 +120,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
     const i = now.map((p) => p.id).lastIndexOf(it.id);
     if (i < 0) return;
     setPortions([...now.slice(0, i), ...now.slice(i + 1)]);
-    say(t.portionLess(it.name));
+    say(t.portionLess(productName(it.name, lang)));
   }
 
   const ids = landed.map((p) => p.id);
@@ -137,7 +138,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
     return (
       <span key={it.id} className="pb-cell">
       {n > 0 ? (
-        <button type="button" className="mk-minus pb-minus" onClick={() => removeOneOf(it)} aria-label={t.removePortionOf(it.name)} title={t.removePortion}>
+        <button type="button" className="mk-minus pb-minus" onClick={() => removeOneOf(it)} aria-label={t.removePortionOf(productName(it.name, lang))} title={t.removePortion}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 12h12" />
           </svg>
@@ -148,14 +149,14 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
         className={`pb-token${it.available ? "" : " is-out"}${n > 0 ? " is-on" : ""}`}
         disabled={!it.available}
         onClick={(e) => addItem(it, e.currentTarget)}
-        aria-label={`${t.addX(it.name)}${it.format ? ` (${formatLabel(it.format, lang)})` : ""}${price ? `, ${formatMoney(price.cents, price.currency)}` : ""}${n ? `. ${t.onBoard(n)}` : ""}`}
+        aria-label={`${t.addX(productName(it.name, lang))}${it.format ? ` (${formatLabel(it.format, lang)})` : ""}${price ? `, ${formatMoney(price.cents, price.currency, lang)}` : ""}${n ? `. ${t.onBoard(n)}` : ""}`}
       >
         <span className="pb-ram">
           <IngredientBowl item={it} />
           {n > 0 ? <span className="pb-badge">{n}</span> : null}
         </span>
-        <span className="pb-token-name">{it.name}</span>
-        <span className="pb-token-price">{!it.available ? t.soldOut : price ? formatMoney(price.cents, price.currency) : ""}</span>
+        <span className="pb-token-name">{productName(it.name, lang)}</span>
+        <span className="pb-token-price">{!it.available ? t.soldOut : price ? formatMoney(price.cents, price.currency, lang) : ""}</span>
       </button>
       </span>
     );
@@ -187,7 +188,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
                     ["--d" as string]: `${i * 55}ms`,
                   }}
                   onClick={() => removePortion(p.uid)}
-                  aria-label={t.removePortionOf(it.name)}
+                  aria-label={t.removePortionOf(productName(it.name, lang))}
                 >
                   {/* En la tabla siempre van piezas dibujadas: una foto del plato no sirve como pieza suelta */}
                   <IngredientPiece item={{ name: it.name, image: null }} seed={s.seed} className="pb-piece-art" />
@@ -216,7 +217,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
               {Object.entries(ids.reduce<Record<string, number>>((acc, id) => ({ ...acc, [id]: (acc[id] ?? 0) + 1 }), {}))
                 .map(([id, n]) => {
                   const it = items.find((x) => x.id === id);
-                  return `${n > 1 ? `${n} × ` : ""}${it?.name ?? ""}`;
+                  return `${n > 1 ? `${n} × ` : ""}${productName(it?.name ?? "", lang)}`;
                 })
                 .join(" · ")}
             </p>
@@ -226,7 +227,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
             <p className="pb-total">
               {prices.length ? (
                 <>
-                  <span>{t.total}</span> <strong>{prices.map((x) => formatMoney(x.cents, x.currency)).join(" · ")}</strong>
+                  <span>{t.total}</span> <strong>{prices.map((x) => formatMoney(x.cents, x.currency, lang)).join(" · ")}</strong>
                 </>
               ) : (
                 <span>{t.noCommonCurrency}</span>

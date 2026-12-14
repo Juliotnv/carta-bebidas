@@ -1,5 +1,6 @@
 import type { Bottle, Currency } from "./types";
-import { groupThousands } from "./format";
+import { decimalMark, groupThousands } from "./format";
+import type { Lang } from "./i18n";
 
 export const CURRENCIES: { key: Currency; label: string; symbol: string }[] = [
   { key: "CUP", label: "CUP (pesos cubanos)", symbol: "CUP" },
@@ -11,10 +12,11 @@ export function isCurrency(x: unknown): x is Currency {
   return x === "CUP" || x === "USD" || x === "EUR";
 }
 
-export function formatMoney(cents: number, currency: Currency): string {
+/** Precio con los separadores del idioma: "2.500 CUP" en español, "2,500 CUP" en inglés. La moneda es siempre la que puso el dueño. */
+export function formatMoney(cents: number, currency: Currency, lang: Lang = "es"): string {
   const whole = Math.floor(cents / 100);
   const rest = cents % 100;
-  const n = rest === 0 ? groupThousands(whole) : `${groupThousands(whole)},${String(rest).padStart(2, "0")}`;
+  const n = groupThousands(whole, lang) + (rest === 0 ? "" : `${decimalMark(lang)}${String(rest).padStart(2, "0")}`);
   return `${n} ${currency}`;
 }
 
