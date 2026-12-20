@@ -7,8 +7,8 @@ y cambiar botellas.
 
 ## Instalar en Windows (recomendado): el instalador .exe
 
-Doble clic en `Carta-de-bebidas-Instalador-1.0.0.exe` y sigue los pasos. Crea un
-icono **Carta de bebidas** en el Escritorio. No hace falta instalar nada más.
+Doble clic en `Carta-Hotel-Ciego-Bar-Instalador-1.6.0.exe` y sigue los pasos. Crea un
+icono **Carta Hotel Ciego Bar** en el Escritorio. No hace falta instalar nada más.
 
 - Windows puede avisar «Windows protegió su PC» porque el instalador no está firmado:
   toca *Más información* → *Ejecutar de todas formas*.
@@ -45,8 +45,30 @@ icono **Carta de bebidas** en el Escritorio. No hace falta instalar nada más.
 ## Respaldo
 
 Todo (botellas, cuentas, fotos) se guarda en la carpeta de datos. Con el instalador está en
-`C:\Users\TuUsuario\AppData\Roaming\Carta de bebidas\datos` (menú *Ayuda → Abrir la carpeta de mis datos*).
+`C:\Users\TuUsuario\AppData\Roaming\Carta Hotel Ciego Bar\datos` (menú *Ayuda → Abrir la carpeta de mis datos*).
 Copia esa carpeta a una USB para tener un respaldo.
+
+## Nombre propio, puerto 4127 y carta en la nube (versión 1.6.0)
+
+- **Programa propio:** desde la 1.6.0 se instala como **Carta Hotel Ciego Bar** (instalador
+  `Carta-Hotel-Ciego-Bar-Instalador-1.6.0.exe`). Antes se llamaba «Carta de bebidas», igual que el
+  de Sport Bar Morón: en una PC con los dos, uno reemplazaba al otro y compartían datos.
+- **Datos:** la primera vez copia los datos de `Carta de bebidas\datos` si son de Hotel Ciego Bar (los
+  de Sport Bar no se tocan). La carpeta vieja queda como respaldo. Cuando veas que todo está bien,
+  puedes desinstalar el «Carta de bebidas» viejo, **pero solo en una PC sin Sport Bar**.
+- **Puerto 4127:** La Patrona usa el 4123 y Sport Bar el 4126; así los tres pueden estar abiertos a la vez.
+  Desde los celulares, la carta queda en `http://<IP de la PC>:4127`.
+- **Carta en la nube (Ajustes → Carta en la nube):** una copia fija de la carta en Cloudflare con tu
+  dominio (hotelciegobar.com). Se ve siempre, aunque la PC esté apagada. Cuando cambias algo, la PC
+  la vuelve a subir sola en menos de un minuto si tiene internet; también está «Publicar ahora».
+  Las reseñas que dejan allí llegan a la PC cada 5 minutos. El panel del personal sigue solo en la PC.
+- Se conecta una sola vez con una clave de Cloudflare (API token); los pasos están en el mismo recuadro.
+  La clave queda en `carta.json` dentro de la carpeta de datos: cuida esa carpeta como una contraseña.
+- **Una PC a la vez:** la carta que queda en internet es la de la última PC que la subió. Al conectar
+  la PC del local, toca «Desconectar» en la otra.
+- En Cloudflare usa nombres propios (`hotelciegobar`, `hotelciegobar-resenas`) y no deja publicar
+  en un dominio que ya muestra otra carta, para no tapar la de Sport Bar ni la de La Patrona.
+- Solo funciona desde la app de escritorio (la versión final), no desde el modo desarrollo.
 
 ## Sin instalador (modo navegador)
 

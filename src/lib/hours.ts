@@ -29,6 +29,11 @@ export function nowIn(timezone: string, date: Date): { day: number; minutes: num
   return { day: Math.max(0, day), minutes: Number(get("hour")) * 60 + Number(get("minute")) };
 }
 
+/** Momento (en milisegundos) en que empezó hoy en la zona horaria del local. */
+export function startOfToday(timezone: string, now = Date.now()): number {
+  return now - nowIn(timezone, new Date(now)).minutes * 60_000 - (now % 60_000);
+}
+
 export type Status = { open: boolean; text: string; today: number };
 
 export function statusNow(hours: Hours, date: Date, lang: Lang = "es"): Status {

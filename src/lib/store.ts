@@ -2,6 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Bottle, Currency, Model, PublicData, Section, SectionKind, Settings, Store } from "./types";
+import { startOfToday } from "./hours";
+
+/** Tope de reseñas al día, sumando las de la PC y las de la nube: así varias cartas caben en el plan gratis de Cloudflare. */
+export const REVIEWS_PER_DAY = 100;
+export const reviewsToday = (store: Store) => {
+  const start = startOfToday(store.settings.hours.timezone);
+  return store.reviews.filter((r) => r.createdAt >= start).length;
+};
 
 /**
  * ALMACÉN DE DATOS
@@ -1419,6 +1427,7 @@ export function readStore(): Store {
     brandDone: parsed.brandDone,
     rumsDone: parsed.rumsDone,
     batches: parsed.batches,
+    cloud: parsed.cloud,
     secret: parsed.secret ?? randomBytes(32).toString("hex"),
   };
   // Fotos de bebidas mejoradas (incluye los cócteles ya recortados): quienes ya tenían versiones anteriores reciben la nueva
@@ -1647,5 +1656,9 @@ export function getAdminData(me: import("./types").PublicUser): import("./types"
     library: store.library,
     users: store.users.map(({ id, username, name, role }) => ({ id, username, name, role })),
     me,
+    cloud:
+      me.role === "owner" && store.cloud
+        ? { domain: store.cloud.domain, publishedAt: store.cloud.publishedAt, error: store.cloud.error, hasToken: !!store.cloud.token }
+        : null,
   };
 }

@@ -1,8 +1,8 @@
 {
   "name": "carta-bebidas-escritorio",
-  "productName": "Carta de bebidas",
-  "version": "1.5.12",
-  "description": "Carta de bebidas digital para bares y restaurantes",
+  "productName": "Carta Hotel Ciego Bar",
+  "version": "1.6.0",
+  "description": "Carta digital de Hotel Ciego Bar",
   "main": "main.js",
   "author": "Mi Negocio",
   "license": "MIT",
@@ -18,8 +18,8 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "com.negocio.cartabebidas",
-    "productName": "Carta de bebidas",
+    "appId": "com.negocio.cartahotelciegobar",
+    "productName": "Carta Hotel Ciego Bar",
     "copyright": "Copyright © 2026",
     "directories": {
       "output": "instalador",
@@ -49,7 +49,7 @@
         }
       ],
       "icon": "icono.png",
-      "artifactName": "Carta-de-bebidas-Instalador-${version}.${ext}"
+      "artifactName": "Carta-Hotel-Ciego-Bar-Instalador-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -57,7 +57,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Carta de bebidas",
+      "shortcutName": "Carta Hotel Ciego Bar",
       "installerLanguages": [
         "es_ES"
       ],
@@ -65,7 +65,7 @@
     },
     "publish": null,
     "portable": {
-      "artifactName": "Carta-de-bebidas-PORTABLE-${version}.${ext}"
+      "artifactName": "Carta-Hotel-Ciego-Bar-PORTABLE-${version}.${ext}"
     }
   }
 }

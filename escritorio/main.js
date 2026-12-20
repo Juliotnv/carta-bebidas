@@ -15,7 +15,8 @@ const dns = require("node:dns");
 const https = require("node:https");
 const { fork, spawn } = require("node:child_process");
 
-const PORT = Number(process.env.CARTA_PORT || 4123);
+// 4127: La Patrona usa el 4123 y Sport Bar Morón el 4126; si comparten puerto, una abre la ventana de la otra
+const PORT = Number(process.env.CARTA_PORT || 4127);
 const BASE = `http://127.0.0.1:${PORT}`;
 const isDev = !app.isPackaged;
 
@@ -43,12 +44,33 @@ function serverDir() {
 /**
  * Carpeta de los datos (botellas, usuarios, fotos). Va en la carpeta personal
  * de Windows: no se pierde al actualizar y no pide permisos de administrador.
- * Ejemplo: C:\Users\TuNombre\AppData\Roaming\Carta de bebidas\datos
+ * Ejemplo: C:\Users\TuNombre\AppData\Roaming\Carta Hotel Ciego Bar\datos
  */
 function dataDir() {
   const dir = path.join(app.getPath("userData"), "datos");
+  if (!fs.existsSync(path.join(dir, "carta.json"))) copyOldData(dir);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
+}
+
+/**
+ * Hasta la 1.5.12 este programa se llamaba «Carta de bebidas», igual que el de Sport Bar Morón, y
+ * los dos usaban la misma carpeta. La primera vez se copian aquí los datos viejos si son de esta
+ * carta; los de Sport Bar no se tocan. La carpeta vieja queda como estaba (sirve de respaldo).
+ */
+function copyOldData(dir) {
+  const old = path.join(app.getPath("appData"), "Carta de bebidas", "datos");
+  let store;
+  try {
+    store = JSON.parse(fs.readFileSync(path.join(old, "carta.json"), "utf8"));
+  } catch {
+    return; // no hay datos viejos: empieza con la carta de fábrica
+  }
+  if (store.batches?.includes("sport")) return;
+  fs.cpSync(old, dir, { recursive: true });
+  // Una clave de Cloudflare copiada podría subir esta carta encima del dominio de otro local
+  delete store.cloud;
+  fs.writeFileSync(path.join(dir, "carta.json"), JSON.stringify(store, null, 2));
 }
 
 function waitForServer(port, timeoutMs = 40000) {
@@ -319,7 +341,7 @@ function createWindow() {
     show: false,
     backgroundColor: "#000000",
     autoHideMenuBar: true,
-    title: "Carta de bebidas",
+    title: "Carta Hotel Ciego Bar",
     icon: path.join(__dirname, "icono.png"),
     webPreferences: {
       contextIsolation: true,
@@ -386,8 +408,8 @@ function buildMenu() {
             click: () =>
               dialog.showMessageBox({
                 type: "info",
-                title: "Carta de bebidas",
-                message: "Carta de bebidas",
+                title: "Carta Hotel Ciego Bar",
+                message: "Carta Hotel Ciego Bar",
                 detail:
                   "Tus botellas, usuarios y fotos están en:\n" +
                   dataDir() +

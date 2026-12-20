@@ -55,6 +55,9 @@ copiar(origen, destinoServidor);
 for (const sobrante of ["sharp", "@img"]) {
   fs.rmSync(path.join(destinoServidor, "node_modules", sobrante), { recursive: true, force: true });
 }
+// Los datos de la PC donde se compila (cuentas, clave de Cloudflare) nunca van en el instalador:
+// la app usa su propia carpeta de datos (CARTA_DATA_DIR)
+fs.rmSync(path.join(destinoServidor, "datos-carta"), { recursive: true, force: true });
 log("Servidor de la aplicación copiado.");
 if (copiar(path.join(raiz, ".next", "static"), path.join(destinoServidor, ".next", "static"))) {
   log("Estilos y tipografías copiados.");

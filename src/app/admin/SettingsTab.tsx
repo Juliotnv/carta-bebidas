@@ -19,7 +19,7 @@ const MODES: { key: ReviewMode; label: string; hint: string }[] = [
 
 const fmt = (t: number) => new Date(t).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
 
-export type Panel = "datos" | "horario" | "pedidos" | "redes" | "cookies" | "resenas" | "tunel" | "qr" | "equipo" | "clave";
+export type Panel = "datos" | "horario" | "pedidos" | "redes" | "cookies" | "resenas" | "nube" | "tunel" | "qr" | "equipo" | "clave";
 export const FORM_PANELS: Panel[] = ["datos", "horario", "pedidos", "redes", "cookies", "resenas"];
 
 function panelForError(key: string): Panel {

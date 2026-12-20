@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { DEFAULT_LANG, dict, LANG_COOKIE, type Dict, type Lang } from "@/lib/i18n";
+import { DEFAULT_LANG, dict, LANG_COOKIE, pickLang, type Dict, type Lang } from "@/lib/i18n";
 
 type I18nApi = { lang: Lang; t: Dict; setLang: (lang: Lang) => void };
 
@@ -16,6 +16,14 @@ export const useT = () => useContext(I18nContext).t;
  */
 export function I18nProvider({ lang: initial, title, children }: { lang: Lang; title: string; children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>(initial);
+
+  // La copia de la nube es una página fija en español: el idioma guardado se aplica al abrirla
+  useEffect(() => {
+    const saved = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE}=([a-z]{2})(?:;|$)`))?.[1];
+    if (!saved || saved === initial) return;
+    const t = setTimeout(() => setLangState(pickLang(saved)), 0);
+    return () => clearTimeout(t);
+  }, [initial]);
 
   useEffect(() => {
     document.documentElement.lang = lang;

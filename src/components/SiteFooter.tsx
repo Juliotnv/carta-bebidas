@@ -7,7 +7,7 @@ import { networkName, ownerText } from "@/lib/i18n";
 import { CookieSettingsButton } from "./CookieBanner";
 import { useI18n } from "./I18n";
 
-export function SiteFooter({ settings, version }: { settings: Settings; version: string }) {
+export function SiteFooter({ settings, version, staff = true }: { settings: Settings; version: string; staff?: boolean }) {
   const { lang, t } = useI18n();
   const name = settings.businessName || t.defaultName;
   const showHours = settings.hours.enabled && settings.hours.days.some((d) => !d.closed);
@@ -61,12 +61,15 @@ export function SiteFooter({ settings, version }: { settings: Settings; version:
         <p>
           {settings.cookies.enabled ? (
             <>
-              <CookieSettingsButton /> ·{" "}
+              <CookieSettingsButton />
+              {staff ? " · " : null}
             </>
           ) : null}
-          <a href="/admin" className="site-link">
-            {t.staff}
-          </a>
+          {staff ? (
+            <a href="/admin" className="site-link">
+              {t.staff}
+            </a>
+          ) : null}
         </p>
         <p className="site-ver" style={{ opacity: 0.5, fontSize: 12 }}>{t.version(version)}</p>
       </div>

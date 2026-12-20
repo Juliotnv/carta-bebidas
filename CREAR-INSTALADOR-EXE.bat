@@ -67,7 +67,7 @@ echo    Lo encontraras en la carpeta:
 echo       escritorio\instalador\
 echo.
 echo    El archivo se llama:
-echo       Carta-de-bebidas-Instalador-(version).exe
+echo       Carta-Hotel-Ciego-Bar-Instalador-(version).exe
 echo.
 echo    Copia ese archivo a cualquier PC con Windows,
 echo    haz doble clic y se instalara como un programa normal.

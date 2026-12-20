@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { mutate, readStore } from "@/lib/store";
+import { REVIEWS_PER_DAY, mutate, readStore, reviewsToday } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
   recent.set(ip, times);
 
   const review = await mutate((store) => {
+    if (reviewsToday(store) >= REVIEWS_PER_DAY) return null;
     const created = {
       id: randomUUID(),
       name: name || "Anónimo",
@@ -52,5 +53,6 @@ export async function POST(request: Request) {
     store.reviews.push(created);
     return created;
   });
+  if (!review) return NextResponse.json({ error: "Por hoy ya recibimos muchas reseñas. Vuelve a intentarlo mañana." }, { status: 429 });
   return NextResponse.json({ ok: true, status: review.status, review: review.status === "approved" ? review : undefined }, { status: 201 });
 }

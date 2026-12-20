@@ -150,9 +150,30 @@ export type Store = {
   batches?: string[];
   /** Dirección pública fija de la carta (para el código QR), si el local tiene dominio propio. */
   qrUrl?: string;
+  /** Carta en la nube (Cloudflare), si el dueño la conectó. */
+  cloud?: Cloud;
   /** Clave para firmar las sesiones. */
   secret: string;
 };
+
+/** Copia de la carta en Cloudflare: la PC la sube sola cuando cambia algo y recoge las reseñas que dejan allí. */
+export type Cloud = {
+  /** Clave de Cloudflare (API token). Secreta: nunca sale al navegador. */
+  token: string;
+  /** Dominio de la carta, p. ej. hotelciegobar.com */
+  domain: string;
+  accountId: string;
+  zoneId: string;
+  /** Donde esperan las reseñas hasta que la PC las recoge. */
+  kvId?: string;
+  /** Dominio ya conectado a la copia (para no repetirlo en cada publicación). */
+  domainFor?: string;
+  /** Huella de lo publicado, para no volver a subir lo mismo. */
+  lastHash?: string;
+  publishedAt?: number;
+  error?: string;
+};
+export type CloudStatus = Pick<Cloud, "domain" | "publishedAt" | "error"> & { hasToken: boolean };
 
 /** Lo que ve cualquier visitante de la página (sin datos de acceso). */
 export type PublicData = {
@@ -188,4 +209,6 @@ export type AdminData = Omit<PublicData, "reviews"> & {
   me: PublicUser;
   /** Todas las reseñas, para moderarlas. */
   reviews: Review[];
+  /** Solo para el dueño (sin la clave). */
+  cloud: CloudStatus | null;
 };

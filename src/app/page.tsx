@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { BarBackground } from "@/components/BarBackground";
 import { CartProvider } from "@/components/Cart";
 import { CookieBanner } from "@/components/CookieBanner";
@@ -49,7 +49,8 @@ export default async function Home() {
           <Carta settings={settings} sections={sections} bottles={bottles} />
           <Reviews reviews={reviews} mode={settings.reviews.mode} />
         </main>
-        <SiteFooter settings={settings} version={desktop.version} />
+        {/* En la copia de la nube no hay panel: sin botón del personal */}
+        <SiteFooter settings={settings} version={desktop.version} staff={(await headers()).get("x-carta-nube") !== "1"} />
       </div>
       </CartProvider>
       {settings.cookies.enabled ? <CookieBanner text={settings.cookies.text} /> : null}

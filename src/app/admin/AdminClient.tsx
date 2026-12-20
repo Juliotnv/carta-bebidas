@@ -11,6 +11,7 @@ import { BottleForm } from "./BottleForm";
 import { CartaTab } from "./CartaTab";
 import { LibraryTab } from "./LibraryTab";
 import { ModelForm } from "./ModelForm";
+import { CloudCard } from "./CloudCard";
 import { TunnelCard } from "./TunnelCard";
 import { QrCard } from "./QrCard";
 import { SectionsTab } from "./SectionsTab";
@@ -44,6 +45,7 @@ const SETTINGS_MENU: { group: string; items: { key: Panel; label: string }[] }[]
   {
     group: "Cuenta",
     items: [
+      { key: "nube", label: "Carta en la nube" },
       { key: "tunel", label: "Publicar en internet" },
       { key: "qr", label: "Código QR" },
       { key: "equipo", label: "Equipo" },
@@ -270,6 +272,7 @@ export function AdminClient({ data }: { data: AdminData }) {
                     setActive={setPanel}
                   />
                 ) : null}
+                {isOwner && panel === "nube" ? <CloudCard cloud={data.cloud} call={call} timeZone={settings.hours.timezone} /> : null}
                 {isOwner && panel === "tunel" ? <TunnelCard /> : null}
                 {isOwner && panel === "qr" ? <QrCard businessName={settings.businessName} /> : null}
                 {isOwner && panel === "equipo" ? (
