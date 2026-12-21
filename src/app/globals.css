@@ -1484,6 +1484,37 @@ html[data-cookies="open"] .cart-fab { bottom: 168px; }
   .adm-row-state { min-width: 74px; }
 }
 @media (prefers-reduced-motion: reduce) { .cat-item { transition: none; } }
+/* Con ratón el menú cabe entero en la pantalla: sin una segunda barra dentro del menú */
+@media (min-width: 768px) and (pointer: fine) {
+  .cat-nav { padding: 5px; }
+  .cat-item { min-height: 36px; padding: 6px 12px; font-size: 14.5px; }
+  .cat-sep { margin: 4px 10px; }
+}
+@media (min-width: 1000px) and (pointer: fine) {
+  .adm-row { grid-template-columns: 42px minmax(0, 1fr) auto; padding: 8px 12px; }
+  .adm-row .adm-thumb { width: 42px; height: 56px; }
+}
+/* Barras de desplazamiento del panel: finas, sin flechas y en gris sobre negro */
+html[data-theme]:has(.adm) { scrollbar-color: #5c5c5c #0a0a0a; scrollbar-width: thin; }
+.adm, .adm * { scrollbar-width: thin; scrollbar-color: #5c5c5c transparent; }
+/* ---------- Página 404 ---------- */
+.nf { position: relative; z-index: 1; display: grid; place-items: center; min-height: 100dvh; padding: 40px 22px; text-align: center; }
+.nf-box { display: flex; flex-direction: column; align-items: center; max-width: 34rem; }
+.nf-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 40px; color: var(--muted); text-decoration: none; }
+.nf-brand .site-logo { height: 88px; max-width: 132px; }
+.nf-name { font-family: var(--font-title); font-size: 14px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.nf h1 { margin: 0; font-family: var(--font-title); font-size: clamp(27px, 5.4vw, 42px); font-weight: 500; line-height: 1.15; letter-spacing: 0.01em; text-wrap: balance; color: var(--gold-hi); }
+.nf p { margin: 16px 0 0; max-width: 30rem; font-family: var(--font-body); font-size: 17px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+.nf-back { display: inline-flex; align-items: center; margin-top: 32px; text-decoration: none; }
+.nf-brand:focus-visible, .nf-back:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; }
+/* Selector de la selección de botellas en el formulario: rejilla con buscador, sin barra lateral */
+.lib-search { position: relative; }
+.lib-search svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.lib-search .adm-input { padding-left: 38px; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.lib-grid .adm-pick { width: 100%; height: 100%; }
+.lib-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
+.lib-foot .adm-hint { margin: 0; }
 
 
 /* ---------- Botella entera / por trago ---------- */

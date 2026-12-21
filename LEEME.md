@@ -7,7 +7,7 @@ y cambiar botellas.
 
 ## Instalar en Windows (recomendado): el instalador .exe
 
-Doble clic en `Carta-Hotel-Ciego-Bar-Instalador-1.6.0.exe` y sigue los pasos. Crea un
+Doble clic en `Carta-Hotel-Ciego-Bar-Instalador-1.6.1.exe` y sigue los pasos. Crea un
 icono **Carta Hotel Ciego Bar** en el Escritorio. No hace falta instalar nada más.
 
 - Windows puede avisar «Windows protegió su PC» porque el instalador no está firmado:
@@ -47,6 +47,17 @@ icono **Carta Hotel Ciego Bar** en el Escritorio. No hace falta instalar nada m�
 Todo (botellas, cuentas, fotos) se guarda en la carpeta de datos. Con el instalador está en
 `C:\Users\TuUsuario\AppData\Roaming\Carta Hotel Ciego Bar\datos` (menú *Ayuda → Abrir la carpeta de mis datos*).
 Copia esa carpeta a una USB para tener un respaldo.
+
+## Panel más cómodo y página 404 (versión 1.6.1)
+
+- **Sin barras dobles:** con ratón, el menú de secciones de la pestaña Carta cabe entero en la pantalla y
+  ya no tiene su propia barra. Las barras del panel son finas, sin flechas y del color del panel.
+- **Elegir de la selección de botellas:** en vez de una tira larga que se movía de lado, ahora hay un
+  buscador (sin importar tildes) y una rejilla con las 10 primeras; «Ver las 156» las abre todas. Al editar
+  una botella empieza cerrada («Cambiar por una botella de mi selección») para que el nombre y el precio queden arriba.
+- **Página 404 propia:** si alguien entra a una dirección que no existe ve el logo, «Esta página no está en
+  la carta» y un botón «Ver la carta», en los 6 idiomas y en claro u oscuro. La copia de la nube también
+  la usa: al instalar la 1.6.1, la PC vuelve a subir la carta sola con esta página.
 
 ## Nombre propio, puerto 4127 y carta en la nube (versión 1.6.0)
 

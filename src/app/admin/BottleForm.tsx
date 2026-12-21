@@ -24,6 +24,10 @@ function sizeKeyFor(ml: number, format: string): string {
 }
 
 const cleanModelName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, "");
+/** Para buscar sin importar tildes ni mayúsculas */
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Cuántas botellas de la selección se ven antes de pulsar «Ver todas» */
+const LIB_FIRST = 10;
 
 function priceText(cents: number): string {
   const whole = Math.floor(cents / 100);
@@ -60,6 +64,10 @@ export function BottleForm({
     bottle?.image ?? initialModel?.image ?? null,
   );
   const [pickNonce, setPickNonce] = useState(0);
+  // Al editar, la selección empieza cerrada para que el nombre y el precio queden arriba
+  const [libOpen, setLibOpen] = useState(!bottle);
+  const [libQuery, setLibQuery] = useState("");
+  const [libAll, setLibAll] = useState(false);
   const [saveToLibrary, setSaveToLibrary] = useState(true);
   const [prices, setPrices] = useState<Record<Currency, string>>({
     CUP: bottle?.prices.CUP != null ? priceText(bottle.prices.CUP) : "",
@@ -122,6 +130,14 @@ export function BottleForm({
       if (!Number.isFinite(n) || n < 0) local[`shot-${c.key}`] = `El precio del trago en ${c.key} no es válido.`;
     }
   }
+
+  const lq = plain(libQuery.trim());
+  const libMatches = lq ? library.filter((m) => plain(m.name).includes(lq)) : library;
+  // Sin buscar: la foto elegida primero, y solo las primeras hasta pulsar «Ver todas»
+  const libShown =
+    lq || libAll
+      ? libMatches
+      : [...library.filter((m) => m.image === currentImage), ...library.filter((m) => m.image !== currentImage)].slice(0, LIB_FIRST);
 
   const errorFor = (field: string) =>
     (touched[field] || touched.__submit ? local[field] : undefined) ?? serverErrors[field];
@@ -248,26 +264,68 @@ export function BottleForm({
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
         {!cocktail && library.length > 0 ? (
           <div>
-            <span className="adm-label" id="f-lib">
-              Elige de tu selección de botellas
-            </span>
-            <ul aria-labelledby="f-lib" className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-2">
-              {library.map((m) => (
-                <li key={m.id} className="flex-none">
-                  <button
-                    type="button"
-                    className="adm-pick"
-                    aria-pressed={currentImage === m.image}
-                    onClick={() => pickModel(m)}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/imagenes/${m.image}`} alt="" draggable={false} />
-                    <span>{m.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="adm-hint">O sube una foto nueva más abajo.</p>
+            {libOpen ? (
+              <>
+                <label className="adm-label" htmlFor="f-lib">
+                  Elige de tu selección de botellas ({library.length})
+                </label>
+                <div className="lib-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 20-4.2-4.2M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" />
+                  </svg>
+                  <input
+                    id="f-lib"
+                    type="search"
+                    className="adm-input"
+                    value={libQuery}
+                    placeholder="Busca por nombre: Chivas, Havana…"
+                    autoComplete="off"
+                    onChange={(e) => setLibQuery(e.target.value)}
+                  />
+                </div>
+                {libShown.length > 0 ? (
+                  <ul className="lib-grid" aria-label="Botellas de tu selección">
+                    {libShown.map((m) => (
+                      <li key={m.id}>
+                        <button
+                          type="button"
+                          className="adm-pick"
+                          aria-pressed={currentImage === m.image}
+                          onClick={() => pickModel(m)}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/api/imagenes/${m.image}`} alt="" draggable={false} loading="lazy" />
+                          <span>{m.name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="adm-hint" role="status">
+                    Ninguna botella de tu selección se llama «{libQuery.trim()}». Prueba con otra palabra o sube una foto
+                    nueva más abajo.
+                  </p>
+                )}
+                <div className="lib-foot">
+                  <p className="adm-hint" role={lq ? "status" : undefined}>
+                    {lq
+                      ? `${libMatches.length} de ${library.length}`
+                      : libAll
+                        ? "O sube una foto nueva más abajo."
+                        : `Se ven ${libShown.length} de ${library.length}. Busca o ábrelas todas.`}
+                  </p>
+                  {!lq && library.length > LIB_FIRST ? (
+                    <button type="button" className="adm-btn adm-btn-sm" onClick={() => setLibAll((v) => !v)}>
+                      {libAll ? "Ver menos" : `Ver las ${library.length}`}
+                    </button>
+                  ) : null}
+                </div>
+              </>
+            ) : (
+              <button type="button" className="adm-btn adm-btn-sm" onClick={() => setLibOpen(true)}>
+                Cambiar por una botella de mi selección ({library.length})
+              </button>
+            )}
           </div>
         ) : null}
 

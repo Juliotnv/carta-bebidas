@@ -14,7 +14,18 @@ export const useT = () => useContext(I18nContext).t;
  * Idioma de la carta pública. El servidor ya pinta la página en el idioma guardado (cookie) y,
  * al cambiarlo, todo se traduce al momento en el teléfono sin recargar.
  */
-export function I18nProvider({ lang: initial, title, children }: { lang: Lang; title: string; children: React.ReactNode }) {
+export function I18nProvider({
+  lang: initial,
+  title,
+  notFound = false,
+  children,
+}: {
+  lang: Lang;
+  title: string;
+  /** En la página 404 la pestaña dice que no se encontró */
+  notFound?: boolean;
+  children: React.ReactNode;
+}) {
   const [lang, setLangState] = useState<Lang>(initial);
 
   // La copia de la nube es una página fija en español: el idioma guardado se aplica al abrirla
@@ -27,8 +38,9 @@ export function I18nProvider({ lang: initial, title, children }: { lang: Lang; t
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = dict(lang).metaTitle(title);
-  }, [lang, title]);
+    const t = dict(lang);
+    document.title = notFound ? `${t.nfTitle} · ${title || t.defaultName}` : t.metaTitle(title);
+  }, [lang, title, notFound]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);

@@ -92,6 +92,9 @@ async function snapshot(cloud: Cloud): Promise<Asset[]> {
   if (!res?.ok) throw new Error("No pude armar la carta para subirla. Vuelve a intentarlo.");
   const html = (await res.text()).split(self()).join(`https://${cloud.domain}`);
   const files: Asset[] = [{ path: "/index.html", body: Buffer.from(html) }];
+  // La página propia de «no existe»: Cloudflare la da para cualquier dirección que no está en la copia
+  const miss = await fetch(`${self()}/pagina-que-no-existe`, { headers: { "x-carta-nube": "1" }, cache: "no-store" }).catch(() => null);
+  if (miss?.status === 404) files.push({ path: "/404.html", body: Buffer.from((await miss.text()).split(self()).join(`https://${cloud.domain}`)) });
   walk(staticDir(), "/_next/static", files);
   walk(path.join(process.cwd(), "public"), "", files);
   for (const name of fs.readdirSync(imagesDir())) {
@@ -141,7 +144,7 @@ async function upload(cloud: Cloud, files: Asset[], kvId: string) {
   const metadata = {
     main_module: "worker.js",
     compatibility_date: "2025-06-01",
-    assets: { jwt: done },
+    assets: { jwt: done, config: { not_found_handling: "404-page" } },
     bindings: [
       { type: "assets", name: "ASSETS" },
       { type: "kv_namespace", name: "RESENAS", namespace_id: kvId },
