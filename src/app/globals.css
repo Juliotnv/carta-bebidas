@@ -1150,6 +1150,11 @@ html.bar-locked {
   color: var(--gold-hi);
   border-bottom-color: var(--gold);
 }
+/* En el teléfono caben todas las pestañas y los botones chicos se tocan bien */
+@media (max-width: 639px) {
+  .adm-tab { flex: 1 0 auto; padding: 0 8px; font-size: 15px; }
+  .adm-btn-sm, .adm-icon { min-height: 44px; }
+}
 
 
 /* =====================================================================
@@ -1983,7 +1988,7 @@ html[data-theme="dark"] img[data-brand] { filter: brightness(0) invert(1); }
 .pb-token.is-out .pb-token-price { color: var(--muted); }
 .pb-badge {
   position: absolute; top: -3px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; z-index: 1;
-  background: rgb(var(--gl)); color: var(--on-gold); font: 700 11.5px/20px var(--font-ui); text-align: center;
+  background: rgb(var(--gl)); color: var(--on-gold); font: 700 11.5px/20px var(--font-body); text-align: center;
   font-variant-numeric: tabular-nums; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 .pb-token-name { font-size: 11px; font-weight: 600; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
@@ -2003,9 +2008,9 @@ html[data-theme="dark"] img[data-brand] { filter: brightness(0) invert(1); }
 .pb-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .pb-btn {
   min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(var(--gl), 0.55);
-  background: transparent; color: inherit; font: 600 13.5px var(--font-ui); cursor: pointer;
+  background: transparent; color: inherit; font: 600 13.5px var(--font-body); cursor: pointer;
 }
-.pb-btn.is-main { background: rgb(var(--gl)); color: var(--on-gold); border-color: rgb(var(--gl)); }
+.pb-btn.is-main { background: rgb(var(--gl)); color: var(--on-gold); border-color: rgb(var(--gl)); font-weight: 700; }
 .pb-btn:focus-visible, .pb-link:focus-visible { outline: 2px solid rgb(var(--gl)); outline-offset: 2px; }
 .pb-note { margin: 12px 0 0; font-size: 13.5px; }
 .pb-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; }
@@ -2037,7 +2042,7 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
   border-radius: 999px; background: rgba(var(--gl), 0.07); border: 1px solid rgba(var(--gl), 0.22); overflow-x: auto; }
 .mk-size {
   display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; min-width: 76px; padding: 4px 14px;
-  border: 0; border-radius: 999px; background: transparent; color: inherit; font: 600 13px/1.15 var(--font-ui); cursor: pointer;
+  border: 0; border-radius: 999px; background: transparent; color: inherit; font: 600 13px/1.15 var(--font-body); cursor: pointer;
   transition: background 0.2s, color 0.2s, transform 0.15s;
 }
 .mk-size small { font-weight: 500; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -2112,7 +2117,7 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
 .mk-token-photo { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: cover; border-radius: 50%; }
 .mk-badge {
   position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
-  background: rgb(var(--gl)); color: var(--on-gold); font: 700 12px/22px var(--font-ui); text-align: center; font-variant-numeric: tabular-nums;
+  background: rgb(var(--gl)); color: var(--on-gold); font: 700 12px/22px var(--font-body); text-align: center; font-variant-numeric: tabular-nums;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); animation: mk-pop 0.35s cubic-bezier(0.34, 1.8, 0.64, 1);
 }
 @keyframes mk-pop { from { transform: scale(0.3); } to { transform: scale(1); } }
@@ -2170,10 +2175,10 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
   .mk-top.is-tap:hover { filter: brightness(1.15) drop-shadow(0 0 4px rgba(255, 255, 255, 0.6)); }
   .mk-layer.is-tap:hover { filter: brightness(1.12); }
 }
-.mk-chips-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 18px 0 0; font: 600 12px var(--font-ui); color: var(--muted); }
+.mk-chips-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 18px 0 0; font: 600 12px var(--font-body); color: var(--muted); }
 .mk-clear {
   min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(var(--gl), 0.45); background: none;
-  color: rgb(var(--gl)); font: 700 12.5px var(--font-ui); cursor: pointer;
+  color: rgb(var(--gl)); font: 700 12.5px var(--font-body); cursor: pointer;
 }
 .mk-clear:hover { background: rgba(var(--gl), 0.1); }
 .mk-clear:focus-visible { outline: 2px solid rgb(var(--gl)); outline-offset: 2px; }
@@ -2182,7 +2187,7 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
 .mk-chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .mk-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 8px 0 12px; border-radius: 999px;
-  border: 1px solid rgba(var(--gl), 0.35); background: rgba(var(--gl), 0.06); color: inherit; font: 600 12.5px var(--font-ui); cursor: pointer;
+  border: 1px solid rgba(var(--gl), 0.35); background: rgba(var(--gl), 0.06); color: inherit; font: 600 12.5px var(--font-body); cursor: pointer;
   animation: mk-pop 0.3s cubic-bezier(0.34, 1.6, 0.64, 1);
 }
 .mk-chip b { font-weight: 700; color: rgb(var(--gl)); font-variant-numeric: tabular-nums; }
@@ -2203,7 +2208,7 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
 .mk-bar-total strong { font-family: var(--font-title); font-size: 21px; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
 .mk-delta {
   position: absolute; right: 0; top: 2px; padding: 2px 8px; border-radius: 999px; background: rgb(var(--gl)); color: var(--on-gold);
-  font: 700 12px/1.4 var(--font-ui); font-variant-numeric: tabular-nums; pointer-events: none;
+  font: 700 12px/1.4 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
   animation: mk-delta 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes mk-delta {
@@ -2215,14 +2220,14 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
 .mk-add {
   flex: 1 1 170px; min-height: 50px; padding: 0 20px; border: 0; border-radius: 14px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  background: rgb(var(--gl)); color: var(--on-gold); font: 700 15px var(--font-ui);
+  background: rgb(var(--gl)); color: var(--on-gold); font: 700 15px var(--font-body);
   transition: transform 0.15s, background 0.25s;
 }
 .mk-add:active { transform: scale(0.97); }
 .mk-add:focus-visible { outline: 2px solid rgb(var(--gl)); outline-offset: 3px; }
 .mk-add svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .mk-add.is-done { background: #3f9d5b; color: #fff; cursor: default; animation: mk-pop 0.35s cubic-bezier(0.34, 1.6, 0.64, 1); }
-.mk-link { flex-basis: 100%; background: none; border: 0; padding: 2px 0 0; color: inherit; font: 600 13px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mk-link { flex-basis: 100%; background: none; border: 0; padding: 2px 0 0; color: inherit; font: 600 13px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .bar-row-in:has(.mk) { display: block; width: 100%; }
 /* Igual que la picada: ingredientes a los lados y el resumen debajo (sin barra flotante) */
 .mk { max-width: 900px; }
@@ -2238,6 +2243,9 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
 .pb-btn:disabled { cursor: default; opacity: 0.8; }
 @media (min-width: 640px) {
   .mk-row { grid-template-columns: 116px minmax(0, 1fr) 116px; gap: 20px; }
+  /* el «+450 CUP» sale a la derecha del total */
+  .mk-summary .mk-total { width: fit-content; margin-inline: auto; }
+  .mk-summary .mk-delta { left: calc(100% + 10px); right: auto; top: 2px; margin: 0; }
 }
 /* Teléfono: los ingredientes van en 4 columnas alrededor de la hamburguesa, la pizza o la tabla, y el total
    con «Agregar» queda fijo abajo (a la izquierda del botón del carrito), para que nunca se esconda */
@@ -2261,14 +2269,16 @@ html[data-theme="light"] .pb-ram { box-shadow: 0 6px 10px rgba(70, 50, 25, 0.3),
   }
   .pb-summary > * { grid-column: 1 / -1; margin: 0; }
   .pb-summary > .pb-total { grid-column: 1; line-height: 1.2; }
+  /* el «+450 CUP» sube por la izquierda, sin tapar los nombres de los ingredientes */
+  .mk-summary .mk-delta { right: auto; margin: 0; top: -62px; }
   .pb-summary > .pb-total strong { display: inline-block; }
   .pb-list { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* El precio de la base ya sale arriba, en los botones de tamaño, y la ayuda en la línea de encima */
   .mk .pb-empty, .mk .pb-count { display: none; }
   .pb-summary > .pb-actions { display: contents; }
-  .pb-summary > .pb-actions .pb-btn:not(.is-main) { padding: 0 6px; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .pb-summary > .pb-actions .pb-btn:not(.is-main) { padding: 0 4px; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
   .pb-summary > .pb-note { order: 1; }
-  .pb-summary > .pb-actions .is-main { order: 2; grid-column: 1 / -1; min-height: 52px; padding: 0 10px; font-size: 15px; }
+  .pb-summary > .pb-actions .is-main { order: 2; grid-column: 1 / -1; min-height: 52px; padding: 0 6px; font-size: clamp(13.5px, 3.9vw, 15px); }
   /* Hueco para el botón del carrito, que flota abajo a la derecha */
   .pb-summary .is-main { margin-right: 156px; }
   .mk-summary .mk-ask .pb-actions { justify-content: flex-start; }

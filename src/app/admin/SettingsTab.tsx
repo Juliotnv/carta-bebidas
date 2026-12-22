@@ -270,10 +270,13 @@ export function SettingsForm({
             <>
               <p className="adm-hint">
                 Agrega a quienes atienden los pedidos. El cliente arma su carrito, pone su dirección y elige a quién escribirle:
-                <strong> solo salen los que tengan activado «Disponible hoy»</strong>. Pon el número con el código del país (Cuba: 53 y el número).
+                <strong> solo salen los que tengan activado «Disponible»</strong>. Pon el número con el código del país (Cuba: 53 y el número).
               </p>
               {contacts.length === 0 ? <p className="adm-hint">Todavía no hay nadie. Agrega a la primera persona.</p> : null}
-              <ul className="m-0 list-none space-y-3 p-0">
+              {contacts.length > 0 && !contacts.some((c) => c.available) ? (
+                <p className="adm-error">Nadie está disponible: el cliente llena el carrito, pero no tiene a quién enviarle el pedido.</p>
+              ) : null}
+              <ul className="mb-4 mt-3 list-none space-y-3 p-0">
                 {contacts.map((c, i) => (
                   <li key={c.id} className="rounded-xl border border-[var(--line)] p-3">
                     <div className="flex flex-wrap items-center gap-2">
@@ -300,7 +303,7 @@ export function SettingsForm({
                             }
                           }}
                         />
-                        <span id={`ct-a-${c.id}`} className="text-sm">{c.available ? "Disponible hoy" : "No disponible"}</span>
+                        <span id={`ct-a-${c.id}`} className="text-sm">{c.available ? "Disponible" : "No disponible"}</span>
                       </div>
                       <button type="button" className="adm-btn adm-btn-sm" onClick={() => setContacts((l) => l.filter((_, j) => j !== i))}>
                         Quitar
@@ -315,7 +318,7 @@ export function SettingsForm({
                   + Agregar persona
                 </button>
               ) : null}
-              <p className="adm-hint">Los cambios de nombre o número se guardan con «Guardar ajustes». El interruptor «Disponible hoy» se aplica al momento.</p>
+              <p className="adm-hint">Los cambios de nombre o número se guardan con «Guardar ajustes». El interruptor «Disponible» se aplica al momento.</p>
             </>
           ) : null}
         </section>
@@ -323,7 +326,7 @@ export function SettingsForm({
         <section className="adm-card space-y-4 p-5" aria-labelledby="st-redes" hidden={active !== "redes"}>
           <h2 id="st-redes" className="text-base text-[var(--gold)]">Redes sociales (pie de la página)</h2>
           {rows.length === 0 ? <p className="adm-hint">Todavía no hay redes. Agrega la primera.</p> : null}
-          <ul className="m-0 list-none space-y-3 p-0">
+          <ul className="mb-4 mt-3 list-none space-y-3 p-0">
             {rows.map((r, i) => {
               const info = NETWORKS.find((n) => n.key === r.network)!;
               return (

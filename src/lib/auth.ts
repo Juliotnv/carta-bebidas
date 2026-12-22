@@ -7,6 +7,7 @@ import {
 } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { MIN_PASSWORD } from "./format";
 import { mutate, readStore } from "./store";
 import type { PublicUser, Role, User } from "./types";
 
@@ -37,8 +38,8 @@ export function checkAccount(username: string, name: string, password?: string):
     return "El usuario debe tener entre 3 y 24 letras minúsculas, números, punto o guion, sin espacios.";
   }
   if (!name.trim()) return "Escribe el nombre de la persona.";
-  if (password !== undefined && password.length < 4) {
-    return "Usa una contraseña de al menos 4 caracteres.";
+  if (password !== undefined && password.length < MIN_PASSWORD) {
+    return `Usa una contraseña de al menos ${MIN_PASSWORD} caracteres.`;
   }
   return null;
 }
@@ -147,25 +148,4 @@ export async function guard(ownerOnly = false): Promise<PublicUser | NextRespons
   return user;
 }
 
-/* Freno contra adivinar contraseñas: 5 fallos = 1 minuto de espera. */
-const fails = new Map<string, { count: number; until: number }>();
-
-export function loginWait(key: string): number {
-  const entry = fails.get(key);
-  if (!entry || entry.until < Date.now()) return 0;
-  return Math.ceil((entry.until - Date.now()) / 1000);
-}
-
-export function registerFail(key: string): void {
-  const entry = fails.get(key) ?? { count: 0, until: 0 };
-  entry.count += 1;
-  if (entry.count >= 5) {
-    entry.until = Date.now() + 60_000;
-    entry.count = 0;
-  }
-  fails.set(key, entry);
-}
-
-export function clearFails(key: string): void {
-  fails.delete(key);
-}
+export { clearFails, loginWait, registerFail } from "./throttle";

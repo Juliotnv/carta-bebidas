@@ -107,7 +107,7 @@ export function CartaTab({ sections, bottles, isOwner, onAdd, onEdit, onToggle, 
 
       {demoCount > 0 && isOwner ? (
         <div className="adm-card flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="m-0 min-w-0 flex-1 text-sm text-[var(--muted)]">
+          <p className="m-0 min-w-0 flex-[1_1_240px] text-sm text-[var(--muted)]">
             Los {demoCount} elementos marcados «Ejemplo» son de prueba y sus precios son inventados. Edítalos con tus
             datos o bórralos todos de una vez.
           </p>
@@ -243,6 +243,12 @@ export function CartaTab({ sections, bottles, isOwner, onAdd, onEdit, onToggle, 
                       </button>
                     ) : null}
                   </div>
+
+                  {isOpen && inCat.length > 0 && (sec.kind === "pizza" || sec.kind === "burger") && !inCat.some((b) => b.available && b.role === "base") ? (
+                    <p className="adm-error pb-2">
+                      Falta la base: ningún {sec.kind === "pizza" ? "tamaño de pizza" : "tipo de hamburguesa"} marcado como «Base» sale en la carta. Sin uno, el cliente no puede armar nada.
+                    </p>
+                  ) : null}
 
                   {isOpen ? (
                     inCat.length === 0 ? (

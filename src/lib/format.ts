@@ -1,5 +1,8 @@
 import type { Lang } from "./i18n";
 
+/** Largo mínimo de una contraseña nueva. Las de antes siguen valiendo. */
+export const MIN_PASSWORD = 8;
+
 /** Separadores de miles y de decimales de cada idioma. */
 const SEPARATORS: Record<Lang, [thousands: string, decimals: string]> = {
   es: [".", ","],

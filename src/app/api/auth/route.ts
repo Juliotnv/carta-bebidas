@@ -15,6 +15,7 @@ import {
   setUserPassword,
   verifyLogin,
 } from "@/lib/auth";
+import { MIN_PASSWORD } from "@/lib/format";
 import { readStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -54,14 +55,18 @@ export async function POST(request: Request) {
     case "login": {
       const username = cleanUsername(body.username);
       const key = `${ip}|${username}`;
-      const wait = loginWait(key);
+      // El freno por usuario no mira la conexión: fingir otra dirección no sirve para seguir probando
+      const wait = loginWait([key, `ip:${ip}`, `user:${username}`]);
       if (wait > 0) return fail(`Demasiados intentos. Vuelve a probar en ${wait} segundos.`, 429);
       const user = verifyLogin(username, password);
       if (!user) {
-        registerFail(key);
+        registerFail(key, 5);
+        registerFail(`ip:${ip}`, 20);
+        registerFail(`user:${username}`, 20);
         return fail("Usuario o contraseña incorrectos. Revísalos e inténtalo otra vez.", 401);
       }
       clearFails(key);
+      clearFails(`user:${username}`);
       return withSession(NextResponse.json({ ok: true }), user.id);
     }
 
@@ -71,7 +76,7 @@ export async function POST(request: Request) {
       if (!me) return fail("Entra de nuevo para continuar.", 401);
       const next = typeof body.newPassword === "string" ? body.newPassword : "";
       if (!checkPassword(me.id, password)) return fail("La contraseña actual no coincide.", 401);
-      if (next.length < 4) return fail("Usa una contraseña nueva de al menos 4 caracteres.");
+      if (next.length < MIN_PASSWORD) return fail(`Usa una contraseña nueva de al menos ${MIN_PASSWORD} caracteres.`);
       await setUserPassword(me.id, next);
       return withSession(NextResponse.json({ ok: true }), me.id);
     }

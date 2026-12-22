@@ -96,7 +96,7 @@ export type OrderContact = {
   name: string;
   /** Solo dígitos, con código de país (5351234567). */
   phone: string;
-  /** "Disponible hoy": solo estos aparecen para los clientes. */
+  /** "Disponible": solo estos aparecen para los clientes. */
   available: boolean;
 };
 

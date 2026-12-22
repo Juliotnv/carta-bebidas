@@ -61,10 +61,8 @@ export function Offers({ settings, sections, bottles }: Pick<PublicData, "settin
                       <span className={`oferta-until${left !== null && left <= 1 ? " is-hot" : ""}`}>
                         {left === 0 ? t.lastDay : left === 1 ? t.endsTomorrow : t.until(shortDate(o.until, lang))}
                       </span>
-                    ) : (
-                      <span className="oferta-until">{t.limited}</span>
-                    )}
-                    <span className="oferta-cta">{t.seeAndOrder}</span>
+                    ) : null}
+                    <span className="oferta-cta">{t.seeOffer}</span>
                   </span>
                 </span>
               </button>

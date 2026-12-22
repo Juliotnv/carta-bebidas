@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MIN_PASSWORD } from "@/lib/format";
 import type { PublicUser } from "@/lib/types";
 
 type Confirm = { title: string; body: string; action: string; run: () => Promise<void> };
@@ -71,7 +72,7 @@ export function TeamTab({
           </div>
           <div>
             <label htmlFor="t-pw" className="adm-label">
-              Contraseña (mín. 4)
+              Contraseña (mín. {MIN_PASSWORD})
             </label>
             <input
               id="t-pw"
@@ -84,7 +85,7 @@ export function TeamTab({
           </div>
         </div>
         <p className="adm-hint !mt-0">El usuario va en minúsculas, sin espacios. Ej.: ana</p>
-        <button type="submit" className="adm-btn adm-btn-gold" disabled={busy || !name || !username || password.length < 4}>
+        <button type="submit" className="adm-btn adm-btn-gold" disabled={busy || !name || !username || password.length < MIN_PASSWORD}>
           {busy ? "Creando…" : "Crear cuenta"}
         </button>
       </form>
@@ -158,7 +159,7 @@ export function TeamTab({
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
                 </div>
-                <button type="submit" className="adm-btn adm-btn-gold" disabled={newPassword.length < 4}>
+                <button type="submit" className="adm-btn adm-btn-gold" disabled={newPassword.length < MIN_PASSWORD}>
                   Guardar contraseña
                 </button>
               </form>

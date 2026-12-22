@@ -18,6 +18,15 @@ const API = process.env.CARTA_CF_API || "https://api.cloudflare.com/client/v4";
 // Nombres propios en la cuenta de Cloudflare: «carta» es el Worker de sportbarmoron.com y «lapatrona» el de La Patrona
 const SCRIPT = "hotelciegobar";
 const KV_TITLE = "hotelciegobar-resenas";
+/** Cabeceras de seguridad de la copia, las mismas que next.config.ts y además solo https. */
+const HEADERS = [
+  "/*",
+  "  X-Frame-Options: DENY",
+  "  X-Content-Type-Options: nosniff",
+  "  Referrer-Policy: strict-origin-when-cross-origin",
+  "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  "  Strict-Transport-Security: max-age=15552000",
+].join("\n");
 const self = () => `http://127.0.0.1:${process.env.PORT || "3000"}`;
 const staticDir = () => path.join(process.cwd(), ".next", "static");
 
@@ -144,7 +153,7 @@ async function upload(cloud: Cloud, files: Asset[], kvId: string) {
   const metadata = {
     main_module: "worker.js",
     compatibility_date: "2025-06-01",
-    assets: { jwt: done, config: { not_found_handling: "404-page" } },
+    assets: { jwt: done, config: { not_found_handling: "404-page", _headers: HEADERS } },
     bindings: [
       { type: "assets", name: "ASSETS" },
       { type: "kv_namespace", name: "RESENAS", namespace_id: kvId },

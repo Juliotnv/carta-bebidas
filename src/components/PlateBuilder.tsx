@@ -244,14 +244,14 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
                     say(t.plateAdded, true);
                   }}
                 >
-                  {t.addToOrder}
+                  {t.addToCart}
                 </button>
               ) : null}
               <button type="button" className="pb-btn" onClick={() => setPortions(list.current.slice(0, -1))}>
                 {t.removeLastPortion}
               </button>
               <button type="button" className="pb-btn" onClick={() => setPortions([])}>
-                {t.emptyBoard}
+                {t.emptyIt}
               </button>
             </div>
           </>
@@ -261,7 +261,7 @@ export function PlateBuilder({ items }: { items: Bottle[] }) {
             {note}{" "}
             {cart.enabled && noteAdded ? (
               <button type="button" className="pb-link" onClick={cart.open}>
-                {t.seeMyOrder}
+                {t.seeCart}
               </button>
             ) : null}
           </p>

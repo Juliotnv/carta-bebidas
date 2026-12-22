@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { MIN_PASSWORD } from "@/lib/format";
 import { guard, setUserPassword } from "@/lib/auth";
 import { mutate } from "@/lib/store";
 
@@ -13,8 +14,8 @@ export async function PUT(request: Request, { params }: Ctx) {
   const { id } = await params;
   const body = (await request.json().catch(() => ({}))) as { password?: string };
   const password = typeof body.password === "string" ? body.password : "";
-  if (password.length < 4) {
-    return NextResponse.json({ error: "Usa una contraseña de al menos 4 caracteres." }, { status: 422 });
+  if (password.length < MIN_PASSWORD) {
+    return NextResponse.json({ error: `Usa una contraseña de al menos ${MIN_PASSWORD} caracteres.` }, { status: 422 });
   }
   const ok = await setUserPassword(id, password);
   if (!ok) return NextResponse.json({ error: "Esa cuenta ya no existe. Actualiza la página." }, { status: 404 });

@@ -48,6 +48,23 @@ Todo (botellas, cuentas, fotos) se guarda en la carpeta de datos. Con el instala
 `C:\Users\TuUsuario\AppData\Roaming\Carta Hotel Ciego Bar\datos` (menú *Ayuda → Abrir la carpeta de mis datos*).
 Copia esa carpeta a una USB para tener un respaldo.
 
+## Botones y textos más claros (versión 1.6.3)
+
+- **Un solo nombre para el carrito:** los armadores decían «Agregar al pedido» y las botellas «Agregar al carrito». Ahora todo dice «Agregar al carrito» y «Ver carrito».
+- **Ofertas:** la que no tiene fecha ya no dice «Por tiempo limitado» (no era verdad: se queda hasta que la quites), y el botón dice «Ver oferta».
+- Los avisos al armar dicen «Agregaste cebolla» en vez de «Cebolla agregado», y el «+450 CUP» ya no tapa los nombres.
+- Los botones de los armadores usan la misma letra que los demás, y en el teléfono caben en una línea en los 6 idiomas.
+- Si una pizza o hamburguesa se queda sin base, el cliente ve «Ahora mismo no hay pizzas disponibles.» y la explicación sale en el panel.
+- **Panel en el teléfono:** las cuatro pestañas caben sin mover la barra y los botones pequeños son más altos.
+- **Ajustes → Pedidos por WhatsApp:** «Disponible hoy» ahora es «Disponible» (no se apaga solo cada día), y si nadie está disponible sale un aviso en rojo.
+
+Seguridad:
+
+- **Contraseñas:** tras 5 fallos seguidos hay que esperar 1 minuto, y cada bloqueo dura el doble que el anterior (hasta 1 hora). Fingir otra dirección ya no sirve para seguir probando.
+- Las contraseñas nuevas llevan al menos 8 caracteres. Las de antes siguen valiendo.
+- Otra página web no puede mandar cambios al panel, y la carta no se puede meter dentro de otra página (también en la copia de Cloudflare).
+- La lista completa está en `SECURITY.md`.
+
 ## Armar en el teléfono (versión 1.6.2)
 
 - En «Arma tu hamburguesa», «Arma tu pizza» y «Arma tu picada», los ingredientes van en 4 columnas alrededor del
@@ -118,7 +135,7 @@ Variables: `CARTA_DATA_DIR` (carpeta de datos), `PORT`, `HOSTNAME`, `CARTA_PORT`
 - **Túnel de prueba (Cloudflare):** Ajustes → «Publicar en internet», o menú Carta → «Túnel de Cloudflare (prueba)…». Da una dirección temporal https://…trycloudflare.com (cambia cada vez). Por el túnel solo se ve la carta, las fotos y las reseñas; el panel del personal queda bloqueado desde internet. La primera vez descarga cloudflared (~60 MB) desde GitHub oficial.
 - **Diseño de la página:** cabecera con menú (Carta, Horario, Reseñas, Contacto), tarjeta con nombre, dirección y estado Abierto/Cerrado en vivo, reseñas en un botón desplegable y pie con horario y redes. Dirección y horario se editan en Ajustes (el horario viene apagado hasta que lo actives).
 - **Marca Hotel Ciego Bar:** el logo HB y el nombre vienen de fábrica (cabecera, tarjeta, panel, acceso, icono del programa y de la pestaña) y aparece como marca de agua dorada y difuminada en el fondo de las botellas. Se puede cambiar en Ajustes → Logo.
-- **Pedidos por WhatsApp:** en cada botella o cóctel el cliente elige cantidad (máx. 99 por producto) y lo agrega a su carrito (se recuerda en su dispositivo). Al hacer el pedido pone su dirección (obligatoria) y elige a quién escribir: solo salen las personas marcadas «Disponible hoy» en Ajustes → Pedidos por WhatsApp. Se abre su WhatsApp con el pedido escrito. Los precios pueden ir en CUP, USD y EUR.
+- **Pedidos por WhatsApp:** en cada botella o cóctel el cliente elige cantidad (máx. 99 por producto) y lo agrega a su carrito (se recuerda en su dispositivo). Al hacer el pedido pone su dirección (obligatoria) y elige a quién escribir: solo salen las personas marcadas «Disponible» en Ajustes → Pedidos por WhatsApp. Se abre su WhatsApp con el pedido escrito. Los precios pueden ir en CUP, USD y EUR.
 
 ## Rones de fábrica
 La carta trae 8 rones de Havana Club, Santiago de Cuba e Iconica (precios en USD) en la sección Rones y en la biblioteca de fotos. Se agregan una sola vez, también en instalaciones que ya tenían datos. Iconica y Ritual Cubano: se asumió 700 ml; edítalo si es otro formato.

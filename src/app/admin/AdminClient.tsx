@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/Modal";
-import { formatMl, isCocktail } from "@/lib/format";
+import { formatMl, isCocktail, MIN_PASSWORD } from "@/lib/format";
 import { priceList, shotList } from "@/lib/money";
 import type { AdminData, Bottle, Model } from "@/lib/types";
 import { BottleForm } from "./BottleForm";
@@ -171,12 +171,12 @@ export function AdminClient({ data }: { data: AdminData }) {
         <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--line)]">
           {(
             [
-              ["bottles", `Carta (${bottles.length})`],
-              ["library", `Selección de botellas (${library.length})`],
-              ...(isOwner ? [["sections", `Secciones (${sections.length})`]] : []),
+              ["bottles", "Carta", bottles.length],
+              ["library", "Selección de botellas", library.length],
+              ...(isOwner ? [["sections", "Secciones", sections.length]] : []),
               ["settings", "Ajustes"],
-            ] as [typeof tab, string][]
-          ).map(([key, label]) => (
+            ] as [typeof tab, string, number?][]
+          ).map(([key, label, n]) => (
             <button
               key={key}
               type="button"
@@ -185,7 +185,15 @@ export function AdminClient({ data }: { data: AdminData }) {
               className="adm-tab whitespace-nowrap"
               onClick={() => setTab(key)}
             >
-              {label}
+              {key === "library" ? (
+                <>
+                  <span className="sm:hidden">Botellas</span>
+                  <span className="hidden sm:inline">{label}</span>
+                </>
+              ) : (
+                label
+              )}
+              {n !== undefined ? <span className="hidden sm:inline"> ({n})</span> : null}
             </button>
           ))}
         </div>
@@ -318,7 +326,7 @@ export function AdminClient({ data }: { data: AdminData }) {
               onDeleteDemo={(count) =>
                 setConfirm({
                   title: `Borrar ${count} elementos de ejemplo`,
-                  body: "Se quitan de la carta todo lo marcado «Ejemplo». Lo que agregaste tú no se toca.",
+                  body: "Se quita de la carta todo lo marcado «Ejemplo». Lo que agregaste tú no se toca.",
                   action: "Borrar los ejemplos",
                   run: async () => {
                     await call("/api/bottles?demo=1", { method: "DELETE" }, "Ejemplos borrados.");
@@ -430,7 +438,7 @@ function PasswordCard({ onChange }: { onChange: (current: string, next: string) 
         </div>
         <div>
           <label htmlFor="p-new" className="adm-label">
-            Contraseña nueva (mínimo 4 caracteres)
+            Contraseña nueva (mínimo {MIN_PASSWORD} caracteres)
           </label>
           <input
             id="p-new"
@@ -441,7 +449,7 @@ function PasswordCard({ onChange }: { onChange: (current: string, next: string) 
             onChange={(e) => setNext(e.target.value)}
           />
         </div>
-        <button type="submit" className="adm-btn w-full" disabled={busy || !current || next.length < 4}>
+        <button type="submit" className="adm-btn w-full" disabled={busy || !current || next.length < MIN_PASSWORD}>
           {busy ? "Cambiando…" : "Cambiar contraseña"}
         </button>
       </form>

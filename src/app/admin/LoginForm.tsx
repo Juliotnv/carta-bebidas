@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { MIN_PASSWORD } from "@/lib/format";
 
 export function LoginForm({ mode }: { mode: "setup" | "login" }) {
   const router = useRouter();
@@ -87,7 +88,7 @@ export function LoginForm({ mode }: { mode: "setup" | "login" }) {
 
         <div className="mt-4">
           <label htmlFor="l-pw" className="adm-label">
-            {setup ? "Contraseña (mínimo 4 caracteres)" : "Contraseña"}
+            {setup ? `Contraseña (mínimo ${MIN_PASSWORD} caracteres)` : "Contraseña"}
           </label>
           <input
             id="l-pw"

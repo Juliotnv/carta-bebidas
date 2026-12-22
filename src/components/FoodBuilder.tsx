@@ -98,7 +98,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     setPicks((list) => [...list, { uid: u, id: it.id }]);
     setAdded(false);
     setEmptyAsk(false);
-    setCaption(n === 0 ? tx.xAdded(nameOf(it)) : n === 1 ? tx.extraOf(nameOf(it)) : tx.tripleOf(nameOf(it)));
+    setCaption(n === 0 ? tx.xAdded(nameOf(it)) : n === 1 ? tx.extraOf(nameOf(it)) : n === 2 ? tx.tripleOf(nameOf(it)) : `${n + 1} × ${nameOf(it)}`);
     flashDelta(it, 1);
   }
 
@@ -200,7 +200,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
     return (
       <span key={it.id} className="mk-cell">
         {n > 0 ? (
-          <button type="button" className="mk-minus" onClick={() => removeOne(it.id)} aria-label={tx.removeOneOf(nameOf(it))} title={tx.removeOne}>
+          <button type="button" className="mk-minus" onClick={() => removeOne(it.id)} aria-label={tx.removePortionOf(nameOf(it))} title={tx.removePortion}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 12h12" />
             </svg>
@@ -440,7 +440,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           <div className="pb-actions">
             {cart.enabled && line ? (
               <button type="button" className={`pb-btn is-main${added ? " is-done" : ""}`} onClick={() => addToOrder()} disabled={added}>
-                {added ? tx.addedCheck : tx.addToOrder}
+                {added ? tx.addedCheck : tx.addToCart}
               </button>
             ) : null}
             {picks.length > 0 ? (
@@ -469,7 +469,7 @@ export function FoodBuilder({ items, kind }: { items: Bottle[]; kind: MakerKind 
           <p className="pb-note" role="status">
             {tx.makerAdded(kind)}{" "}
             <button type="button" className="pb-link" onClick={cart.open}>
-              {tx.seeMyOrder}
+              {tx.seeCart}
             </button>
           </p>
         ) : null}
