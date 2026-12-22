@@ -7,7 +7,7 @@ y cambiar botellas.
 
 ## Instalar en Windows (recomendado): el instalador .exe
 
-Doble clic en `Carta-Hotel-Ciego-Bar-Instalador-1.6.1.exe` y sigue los pasos. Crea un
+Doble clic en `Carta-Hotel-Ciego-Bar-Instalador-1.6.2.exe` y sigue los pasos. Crea un
 icono **Carta Hotel Ciego Bar** en el Escritorio. No hace falta instalar nada más.
 
 - Windows puede avisar «Windows protegió su PC» porque el instalador no está firmado:
@@ -47,6 +47,12 @@ icono **Carta Hotel Ciego Bar** en el Escritorio. No hace falta instalar nada m�
 Todo (botellas, cuentas, fotos) se guarda en la carpeta de datos. Con el instalador está en
 `C:\Users\TuUsuario\AppData\Roaming\Carta Hotel Ciego Bar\datos` (menú *Ayuda → Abrir la carpeta de mis datos*).
 Copia esa carpeta a una USB para tener un respaldo.
+
+## Armar en el teléfono (versión 1.6.2)
+
+- En «Arma tu hamburguesa», «Arma tu pizza» y «Arma tu picada», los ingredientes van en 4 columnas alrededor del
+  dibujo, y el total y «Agregar al pedido» quedan fijos abajo, junto al botón «Carrito». Antes había que bajar para verlos.
+- En la computadora no cambia nada.
 
 ## Panel más cómodo y página 404 (versión 1.6.1)
 
